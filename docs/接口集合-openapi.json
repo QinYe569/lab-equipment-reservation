@@ -1,0 +1,719 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "实验室设备分时预约系统 · 接口集合（API01-API20）",
+    "version": "1.1.0",
+    "description": "导入方法：Apifox → 项目设置 → 导入数据 → OpenAPI/Swagger → 选本文件。导入后先跑 API01 登录，把返回的 data.token 填进环境变量 token（格式 Bearer <token>），其余接口会自动带上。\n截图顺序建议：API01 → API03 → API05 → API07 → API08 → API13 → API14 → API16 → API17 → API15(admin) → API18(admin) → API20 → API19(用浏览器打开整页截图)。\n注意：后端重启后 token 失效，需要重新跑一次 API01。"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本机后端"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    { "name": "认证" },
+    { "name": "实验室" },
+    { "name": "设备" },
+    { "name": "上传" },
+    { "name": "预约" },
+    { "name": "看板" },
+    { "name": "推荐" }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["认证"],
+        "summary": "API01 登录",
+        "operationId": "API01_login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string", "example": "demo" },
+                  "password": { "type": "string", "example": "123456" }
+                }
+              },
+              "example": { "username": "demo", "password": "123456" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功返回 token；密码错误时 code 为 401（HTTP 仍为 200）",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "token": "ebb428b2-b034-43a3-b3d9-99028607e236",
+                    "userId": 1,
+                    "nickname": "张三",
+                    "role": "STUDENT"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["认证"],
+        "summary": "API02 退出登录",
+        "operationId": "API02_logout",
+        "responses": {
+          "200": {
+            "description": "删除后端 token",
+            "content": {
+              "application/json": {
+                "example": { "code": 0, "message": "ok", "data": null }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["认证"],
+        "summary": "API03 当前登录用户",
+        "operationId": "API03_me",
+        "responses": {
+          "200": {
+            "description": "当前用户信息",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "id": 1,
+                    "username": "demo",
+                    "nickname": "张三",
+                    "role": "STUDENT",
+                    "phone": "13800000001",
+                    "avatar": null,
+                    "createdAt": "2026-12-01 09:00:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/avatar": {
+      "put": {
+        "tags": ["认证"],
+        "summary": "API04 保存头像相对路径",
+        "operationId": "API04_avatar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "avatar": { "type": "string", "example": "/uploads/xxx.png" }
+                }
+              },
+              "example": { "avatar": "/uploads/4ef11885-05fa-43c0-9f6d-5d46389369f2.png" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的用户对象",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": { "id": 1, "avatar": "/uploads/4ef11885-05fa-43c0-9f6d-5d46389369f2.png" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/laboratories": {
+      "get": {
+        "tags": ["实验室"],
+        "summary": "API05 实验室列表",
+        "operationId": "API05_labs",
+        "responses": {
+          "200": {
+            "description": "全部实验室",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": [
+                    {
+                      "id": 1,
+                      "name": "嵌入式实验室",
+                      "location": "实验楼 A301",
+                      "capacity": 30,
+                      "description": "嵌入式开发与单片机调试",
+                      "createdAt": "2026-12-01 10:00:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/laboratories/{id}": {
+      "get": {
+        "tags": ["实验室"],
+        "summary": "API06 实验室详情",
+        "operationId": "API06_labDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "单个实验室",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "id": 1,
+                    "name": "嵌入式实验室",
+                    "location": "实验楼 A301",
+                    "capacity": 30,
+                    "description": "嵌入式开发与单片机调试"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipments": {
+      "get": {
+        "tags": ["设备"],
+        "summary": "API07 设备条件查询 + 分页",
+        "operationId": "API07_equipments",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 }, "description": "从 0 开始" },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 5 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string" }, "example": "createdAt,desc" },
+          { "name": "keyword", "in": "query", "schema": { "type": "string" }, "description": "设备名称模糊查询" },
+          { "name": "labId", "in": "query", "schema": { "type": "integer" }, "example": 1 },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["AVAILABLE", "MAINTENANCE", "RETIRED"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "分页结果",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "content": [
+                      {
+                        "id": 1,
+                        "name": "示波器 DS1102",
+                        "code": "EQ-A301-01",
+                        "status": "AVAILABLE",
+                        "description": "双通道数字示波器，100MHz",
+                        "imagePath": null,
+                        "createdAt": "2026-12-02 09:00:00",
+                        "lab": { "id": 1, "name": "嵌入式实验室", "location": "实验楼 A301", "capacity": 30 }
+                      }
+                    ],
+                    "number": 0,
+                    "size": 5,
+                    "totalElements": 12,
+                    "totalPages": 3,
+                    "first": true,
+                    "last": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["设备"],
+        "summary": "API09 新增设备（管理员）",
+        "operationId": "API09_createEquipment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "code", "status", "labId"],
+                "properties": {
+                  "name": { "type": "string", "example": "频谱分析仪" },
+                  "code": { "type": "string", "example": "EQ-A301-05" },
+                  "status": { "type": "string", "enum": ["AVAILABLE", "MAINTENANCE", "RETIRED"] },
+                  "description": { "type": "string", "example": "9kHz-3GHz" },
+                  "imagePath": { "type": "string", "example": "/uploads/xxx.png" },
+                  "labId": { "type": "integer", "example": 1 }
+                }
+              },
+              "example": {
+                "name": "频谱分析仪",
+                "code": "EQ-A301-05",
+                "status": "AVAILABLE",
+                "description": "9kHz-3GHz",
+                "imagePath": null,
+                "labId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新增后的设备；非管理员返回 code 403",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": { "id": 13, "name": "频谱分析仪", "code": "EQ-A301-05", "status": "AVAILABLE" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/equipments/{id}": {
+      "get": {
+        "tags": ["设备"],
+        "summary": "API08 设备详情",
+        "operationId": "API08_equipmentDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "responses": {
+          "200": {
+            "description": "设备详情",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "id": 1,
+                    "name": "示波器 DS1102",
+                    "code": "EQ-A301-01",
+                    "status": "AVAILABLE",
+                    "lab": { "id": 1, "name": "嵌入式实验室", "location": "实验楼 A301" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["设备"],
+        "summary": "API10 修改设备（管理员）",
+        "operationId": "API10_updateEquipment",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "code": { "type": "string" },
+                  "status": { "type": "string", "enum": ["AVAILABLE", "MAINTENANCE", "RETIRED"] },
+                  "description": { "type": "string" },
+                  "imagePath": { "type": "string" },
+                  "labId": { "type": "integer" }
+                }
+              },
+              "example": {
+                "name": "示波器 DS1102",
+                "code": "EQ-A301-01",
+                "status": "MAINTENANCE",
+                "description": "双通道数字示波器，校准中",
+                "imagePath": null,
+                "labId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "修改后的设备；编号重复返回 code 400",
+            "content": {
+              "application/json": {
+                "example": { "code": 0, "message": "ok", "data": { "id": 1, "status": "MAINTENANCE" } }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["设备"],
+        "summary": "API11 删除设备（管理员）",
+        "operationId": "API11_deleteEquipment",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 13 }
+        ],
+        "responses": {
+          "200": {
+            "description": "仍有未结束预约时返回 code 400",
+            "content": {
+              "application/json": {
+                "example": { "code": 0, "message": "ok", "data": null }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upload": {
+      "post": {
+        "tags": ["上传"],
+        "summary": "API12 图片上传（字段名必须是 file）",
+        "operationId": "API12_upload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回相对路径；超过 5MB 返回 413",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": "/uploads/4ef11885-05fa-43c0-9f6d-5d46389369f2.png"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations": {
+      "post": {
+        "tags": ["预约"],
+        "summary": "API13 提交预约（含时段冲突校验）",
+        "operationId": "API13_createReservation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["equipmentId", "startTime", "endTime", "purpose"],
+                "properties": {
+                  "equipmentId": { "type": "integer", "example": 2 },
+                  "startTime": { "type": "string", "example": "2026-12-28 09:00:00" },
+                  "endTime": { "type": "string", "example": "2026-12-28 11:00:00" },
+                  "purpose": { "type": "string", "example": "逻辑分析仪联调" }
+                }
+              },
+              "example": {
+                "equipmentId": 2,
+                "startTime": "2026-12-28 09:00:00",
+                "endTime": "2026-12-28 11:00:00",
+                "purpose": "逻辑分析仪联调"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "设备不可预约或时段冲突返回 code 400",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "id": 5,
+                    "status": "PENDING",
+                    "startTime": "2026-12-28 09:00:00",
+                    "endTime": "2026-12-28 11:00:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["预约"],
+        "summary": "API15 全部预约（管理员，分页 + 状态过滤）",
+        "operationId": "API15_allReservations",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 5 } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "全部预约，非管理员返回 code 403",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "content": [
+                      {
+                        "id": 5,
+                        "status": "PENDING",
+                        "startTime": "2026-12-28 09:00:00",
+                        "endTime": "2026-12-28 11:00:00",
+                        "purpose": "逻辑分析仪联调"
+                      }
+                    ],
+                    "number": 0,
+                    "size": 5,
+                    "totalElements": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/my": {
+      "get": {
+        "tags": ["预约"],
+        "summary": "API14 我的预约（分页 + 状态过滤）",
+        "operationId": "API14_myReservations",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 5 } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "本人预约分页",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "content": [
+                      { "id": 5, "status": "PENDING", "purpose": "逻辑分析仪联调" }
+                    ],
+                    "number": 0,
+                    "size": 5,
+                    "totalElements": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{id}": {
+      "get": {
+        "tags": ["预约"],
+        "summary": "API16 预约详情（本人或管理员）",
+        "operationId": "API16_reservationDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 5 }
+        ],
+        "responses": {
+          "200": {
+            "description": "预约详情",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "id": 5,
+                    "status": "PENDING",
+                    "startTime": "2026-12-28 09:00:00",
+                    "endTime": "2026-12-28 11:00:00",
+                    "purpose": "逻辑分析仪联调",
+                    "createdAt": "2026-12-24 20:00:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{id}/cancel": {
+      "put": {
+        "tags": ["预约"],
+        "summary": "API17 取消预约（本人）",
+        "operationId": "API17_cancelReservation",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 5 }
+        ],
+        "responses": {
+          "200": {
+            "description": "状态改为 CANCELLED",
+            "content": {
+              "application/json": {
+                "example": { "code": 0, "message": "ok", "data": { "id": 5, "status": "CANCELLED" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{id}/audit": {
+      "put": {
+        "tags": ["预约"],
+        "summary": "API18 审核预约（管理员，通过 / 驳回）",
+        "operationId": "API18_auditReservation",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 5 }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["APPROVED", "REJECTED"] }
+                }
+              },
+              "example": { "status": "APPROVED" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "时段冲突或非待审核状态返回 code 400",
+            "content": {
+              "application/json": {
+                "example": { "code": 0, "message": "ok", "data": { "id": 5, "status": "APPROVED" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": ["看板"],
+        "summary": "API19 Thymeleaf 数据看板页（用浏览器打开整页截图）",
+        "operationId": "API19_dashboard",
+        "security": [],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string" }, "description": "预约状态过滤" },
+          { "name": "keyword", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML 页面（不是 JSON，截图请用浏览器打开 http://localhost:8080/dashboard）",
+            "content": {
+              "text/html": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommend": {
+      "get": {
+        "tags": ["推荐"],
+        "summary": "API20 按年级的实验推荐（大模型 + 本地规则降级）",
+        "operationId": "API20_recommend",
+        "parameters": [
+          {
+            "name": "grade",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["大一", "大二", "大三", "大四"] },
+            "example": "大一"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "source=AI 表示大模型生成，RULE 表示本地规则兜底；grade 非法返回 code 400",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "grade": "大一",
+                    "source": "AI",
+                    "items": [
+                      { "name": "示波器基本操作", "reason": "掌握基本信号测量技巧", "difficulty": "入门" },
+                      { "name": "逻辑分析仪使用入门", "reason": "学习数字信号分析基础", "difficulty": "入门" },
+                      { "name": "STM32基础编程", "reason": "了解嵌入式系统开发", "difficulty": "入门" }
+                    ],
+                    "tip": "大一只需完成基础仪器类实验，单次预约建议控制在 2 小时以内"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "值填 API01 返回的 data.token，Apifox 里用 Bearer Token 类型即可"
+      }
+    }
+  }
+}
