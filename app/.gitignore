@@ -1,0 +1,4 @@
+# HBuilderX 本地编译产物与依赖，不进仓库
+unpackage/
+node_modules/
+.hbuilderx/

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验室设备分时预约系统 · 验收与截图清单</title>
+<style>
+    body { font-family: "Microsoft YaHei", Arial, sans-serif; margin: 32px auto; max-width: 960px; color: #222; line-height: 1.75; }
+    h1 { font-size: 23px; border-bottom: 3px solid #409eff; padding-bottom: 8px; }
+    h2 { font-size: 17px; margin-top: 30px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 20px; }
+    th, td { border: 1px solid #dde2e8; padding: 7px 10px; vertical-align: top; }
+    th { background: #f4f7fb; text-align: left; }
+    code { background: #f5f6f7; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12px; }
+    .done { color: #67c23a; font-weight: 600; }
+    .todo { color: #e6a23c; font-weight: 600; }
+    .note { background: #fdf6ec; border-left: 4px solid #e6a23c; padding: 10px 14px; font-size: 13px; }
+    pre { background: #f7f8fa; border: 1px solid #e5e8ee; padding: 12px; font-size: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<h1>实验室设备分时预约系统 · 验收与截图清单</h1>
+<p>学号 12024242370　姓名 王博正　用于 D5–D7 自测、截收集证据与答辩准备。</p>
+
+<h2>一、App 自测链路（全部通过才能开始截图）</h2>
+<table>
+    <thead><tr><th style="width:60px">序号</th><th style="width:200px">操作</th><th>预期结果</th><th style="width:70px">状态</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td>demo / 123456 登录</td><td>进入设备列表，本地存储里有 token 与 currentUser</td><td class="todo">待做</td></tr>
+    <tr><td>2</td><td>列表搜索「示波器」</td><td>只剩匹配记录，页码回到第 1 页</td><td class="todo">待做</td></tr>
+    <tr><td>3</td><td>切实验室 / 状态筛选</td><td>结果随之变化，分页总数正确</td><td class="todo">待做</td></tr>
+    <tr><td>4</td><td>翻到第 2 页</td><td>页码显示第 2 页，数据不重复</td><td class="todo">待做</td></tr>
+    <tr><td>5</td><td>关闭后端再进列表</td><td>显示 Error 态与「重试」，恢复后端后点重试能加载</td><td class="todo">待做</td></tr>
+    <tr><td>6</td><td>进设备详情 → 预约该设备</td><td>提交后「我的预约」出现待审核记录</td><td class="todo">待做</td></tr>
+    <tr><td>7</td><td>同一设备同一时段再提交一次</td><td>提示「该时间段已被预约」，不新增记录</td><td class="todo">待做</td></tr>
+    <tr><td>8</td><td>结束时间早于开始时间</td><td>前端直接拦下并提示，不发请求</td><td class="todo">待做</td></tr>
+    <tr><td>9</td><td>预约详情 → 取消预约</td><td>状态变已取消</td><td class="todo">待做</td></tr>
+    <tr><td>10</td><td>admin / 123456 登录 → 新增设备 + 选图上传</td><td>保存成功，详情页能看到图片</td><td class="todo">待做</td></tr>
+    <tr><td>11</td><td>编辑设备 → 删除设备</td><td>修改生效；删除后列表刷新少一条</td><td class="todo">待做</td></tr>
+    <tr><td>12</td><td>我的 → 上传头像 → 退出登录</td><td>头像显示；回到登录页；重新登录正常</td><td class="todo">待做</td></tr>
+    <tr><td>13</td><td>登录状态下杀掉 App 再打开</td><td>直接进列表，不用重新登录</td><td class="todo">待做</td></tr>
+    <tr><td>14</td><td>设备列表点「实验推荐」→ 选大一</td><td>出现 1–5 张推荐卡片（名称 / 理由 / 难度），底部标注「大模型」</td><td class="todo">待做</td></tr>
+    <tr><td>15</td><td>依次切大二 / 大三 / 大四</td><td>推荐内容随年级变化，切换时先 Loading 再出结果</td><td class="todo">待做</td></tr>
+    <tr><td>16</td><td>把后端配置里的大模型地址改错（模拟服务不可用）后进推荐页</td><td>10 秒内返回本地规则推荐，来源标注变「本地规则」，页面不报错、不白屏</td><td class="todo">待做</td></tr>
+    <tr><td>17</td><td>用接口工具不带 token 调 <code>GET /api/recommend?grade=大一</code></td><td>HTTP 200 + <code>code 401</code>；grade=none 时返回 code 400</td><td class="todo">待做</td></tr>
+    <tr><td>18</td><td>admin 登录 → 我的 → 预约审核</td><td>默认只显示待审核记录，卡片含申请人、实验室、起止时间、用途</td><td class="todo">待做</td></tr>
+    <tr><td>19</td><td>点「通过」→ 二次确认；再对另一条点「驳回」</td><td>状态分别变已通过 / 已驳回，列表刷新且按钮消失，只剩「查看详情」</td><td class="todo">待做</td></tr>
+    <tr><td>20</td><td>demo（学生）登录后手动进入预约审核页</td><td>toast 提示「仅管理员可审核预约」并自动返回上一页</td><td class="todo">待做</td></tr>
+    <tr><td>21</td><td>两条待审核预约时段重叠，先后通过两条</td><td>第二条提示时段冲突（后端 code 400），状态仍为待审核</td><td class="todo">待做</td></tr>
+    </tbody>
+</table>
+
+<h2>二、07-截图-App（按功能编号命名，带状态栏）</h2>
+<p>建议文件名：<code>F01-登录.png</code>、<code>F06-设备列表-三态.png</code> ……</p>
+<table>
+    <thead><tr><th style="width:90px">编号</th><th>要截的画面</th></tr></thead>
+    <tbody>
+    <tr><td>F01</td><td>登录页（含输入内容与登录按钮）</td></tr>
+    <tr><td>F01-2</td><td>登录失败提示（密码错误）</td></tr>
+    <tr><td>F06</td><td>设备列表默认态（分页信息可见）</td></tr>
+    <tr><td>F06-2</td><td>按关键字/实验室/状态筛选后的结果</td></tr>
+    <tr><td>F06-3</td><td>Empty 态（筛选出 0 条）</td></tr>
+    <tr><td>F06-4</td><td>Error 态（关后端后进入列表，带重试按钮）</td></tr>
+    <tr><td>F07</td><td>设备详情（图片、实验室、状态）</td></tr>
+    <tr><td>F08</td><td>新增设备表单（含已选图片）</td></tr>
+    <tr><td>F09</td><td>编辑设备保存成功后的详情页</td></tr>
+    <tr><td>F10</td><td>删除确认弹窗 + 删除后列表</td></tr>
+    <tr><td>F11</td><td>提交预约表单（日期、起止时间、用途）</td></tr>
+    <tr><td>F11-2</td><td>前端校验失败提示（结束时间早于开始时间）</td></tr>
+    <tr><td>F12</td><td>我的预约列表（含状态标签与分页）</td></tr>
+    <tr><td>F13</td><td>预约详情</td></tr>
+    <tr><td>F14</td><td>取消预约后的详情（状态已取消）</td></tr>
+    <tr><td>F15</td><td>预约审核页（待审核列表 + 通过 / 驳回按钮）</td></tr>
+    <tr><td>F15-2</td><td>通过 / 驳回的二次确认弹窗</td></tr>
+    <tr><td>F15-3</td><td>审核后状态变化（已通过 / 已驳回，按钮消失）</td></tr>
+    <tr><td>F15-4</td><td>学生进入审核页被拦截的提示</td></tr>
+    <tr><td>F04</td><td>我的页 + 上传头像后</td></tr>
+    <tr><td>F02</td><td>退出登录回到登录页</td></tr>
+    <tr><td>F17</td><td>实验推荐页默认态（大一 · 推荐卡片 · 来源标注）</td></tr>
+    <tr><td>F17-2</td><td>切换到大三后的推荐结果（内容随年级变化）</td></tr>
+    <tr><td>F17-3</td><td>降级态（大模型不可用，来源显示「本地规则」）</td></tr>
+    </tbody>
+</table>
+
+<h2>三、08-截图-接口验证（Apifox 或 Postman，全班统一）</h2>
+<p>每张必须同时含：请求方法与路径、HTTP 状态码、响应 JSON。文件名：<code>API01-登录.png</code> ……</p>
+<table>
+    <thead><tr><th style="width:90px">编号</th><th style="width:80px">方法</th><th>路径</th><th>要证明的点</th></tr></thead>
+    <tbody>
+    <tr><td>API01</td><td>POST</td><td>/api/auth/login</td><td>返回 token 与 role</td></tr>
+    <tr><td>API02</td><td>POST</td><td>/api/auth/logout</td><td>code 0</td></tr>
+    <tr><td>API03</td><td>GET</td><td>/api/auth/me</td><td>不返回 password 字段</td></tr>
+    <tr><td>API04</td><td>PUT</td><td>/api/auth/avatar</td><td>avatar 相对路径写回</td></tr>
+    <tr><td>API05</td><td>GET</td><td>/api/laboratories</td><td>3 条实验室</td></tr>
+    <tr><td>API06</td><td>GET</td><td>/api/laboratories/1</td><td>详情</td></tr>
+    <tr><td>API07</td><td>GET</td><td>/api/equipments?page=0&amp;size=5</td><td>content/totalElements/totalPages</td></tr>
+    <tr><td>API07-2</td><td>GET</td><td>/api/equipments?keyword=示波器</td><td>条件查询命中 1 条</td></tr>
+    <tr><td>API08</td><td>GET</td><td>/api/equipments/1</td><td>带出 lab 对象</td></tr>
+    <tr><td>API09</td><td>POST</td><td>/api/equipments</td><td>管理员新增成功（改用普通账号再截一张 403）</td></tr>
+    <tr><td>API10</td><td>PUT</td><td>/api/equipments/{id}</td><td>修改成功</td></tr>
+    <tr><td>API11</td><td>DELETE</td><td>/api/equipments/{id}</td><td>删除成功；有预约的设备删除返回 400</td></tr>
+    <tr><td>API12</td><td>POST</td><td>/api/upload</td><td>返回 /uploads/xxx.png</td></tr>
+    <tr><td>API13</td><td>POST</td><td>/api/reservations</td><td>新增成功；重复时段返回 400</td></tr>
+    <tr><td>API14</td><td>GET</td><td>/api/reservations/my</td><td>只含自己的记录</td></tr>
+    <tr><td>API15</td><td>GET</td><td>/api/reservations</td><td>管理员可查，学生返回 403</td></tr>
+    <tr><td>API16</td><td>GET</td><td>/api/reservations/{id}</td><td>本人可查，他人返回 403</td></tr>
+    <tr><td>API17</td><td>PUT</td><td>/api/reservations/{id}/cancel</td><td>状态变 CANCELLED</td></tr>
+    <tr><td>API18</td><td>PUT</td><td>/api/reservations/{id}/audit</td><td>审核通过 / 驳回</td></tr>
+    <tr><td>API19</td><td>GET</td><td>/dashboard</td><td>浏览器打开看板页整屏截图</td></tr>
+    <tr><td>API20</td><td>GET</td><td>/api/recommend?grade=大一</td><td>source=AI，items 含 name/reason/difficulty</td></tr>
+    <tr><td>API20-2</td><td>GET</td><td>/api/recommend?grade=大三</td><td>年级不同结果不同</td></tr>
+    <tr><td>API20-3</td><td>GET</td><td>/api/recommend?grade=大一（大模型地址配错）</td><td>降级为 source=RULE，仍 code 0</td></tr>
+    <tr><td>异常</td><td>GET</td><td>/api/equipments（不带 token）</td><td>HTTP 200 + code 401</td></tr>
+    </tbody>
+</table>
+
+<div class="note">
+截图前先重启一次后端：<code>schema.sql</code> + <code>data.sql</code> 会把数据恢复到初始状态，截图里的条数与总数才对得上（12 台设备、3 页）。
+</div>
+
+<h2>四、09-APK 与录屏</h2>
+<ul>
+    <li>云打包：HBuilderX → 发行 → 原生 App 云打包 → Android；公共测试证书已失效，需自有证书或重新申请，排队 37–67 分钟，尽早做。</li>
+    <li>APK 命名：<code>12024242370-王博正-实验室设备分时预约系统.apk</code>。</li>
+    <li>录屏不超过 2 分钟，覆盖：登录 → 列表筛选 → 详情 → 预约 → 我的预约 → 实验推荐（含年级切换）→ 管理员新增设备（选图上传）→ 预约审核（通过一条）→ 退出。</li>
+</ul>
+
+<h2>五、答辩必演两个动作</h2>
+<ol>
+    <li>用接口工具写入一条预约 → App 重新进入「我的预约」看到它（onShow 刷新）。</li>
+    <li>App 提交一条预约 → 用接口工具 <code>GET /api/reservations/my</code> 查到它。</li>
+</ol>
+<p>另需口头解释一条完整请求生命周期：请求进入 DispatcherServlet → 拦截器校验 token → Controller → Service → Repository → MySQL → 统一响应体 JSON → App 渲染。</p>
+
+<h2>六、最终归档结构</h2>
+<pre>12024242370-王博正-实验室设备分时预约系统/
+├── 01-需求设计文档/    需求文档.html（可打印为 PDF）
+├── 02-ER图/            ER图.svg + schema.sql + data.sql
+├── 03-原型/            原型.html（10 页线框 + 跳转关系）
+├── 04-功能架构图/      功能架构图.svg
+├── 05-接口清单/        接口清单.html
+├── 06-源代码/
+│   ├── backend/        D:\IDEA\backend（含 README，不含 application.properties）
+│   └── app/            D:\IDEA\app
+├── 07-截图-App/        按 F01–F17 命名，带状态栏
+├── 08-截图-接口验证/   按 API01–API20 命名，Apifox 或 Postman 与全班一致
+└── 09-APK与录屏/       apk + 不超过 2 分钟的 mp4</pre>
+
+<div class="note">
+提交前检查三件事：① <code>git status</code> 里没有 <code>application.properties</code>；② ER 图字段与 <code>schema.sql</code> 一致；③ 截图里的界面与最终代码一致。
+</div>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>实验室设备预约 · 数据看板</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: #f5f7fa;
+            color: #303133;
+        }
+        h1 {
+            font-size: 22px;
+            margin: 0 0 16px;
+        }
+        .cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .card {
+            flex: 1;
+            background: #fff;
+            border-radius: 6px;
+            padding: 14px 18px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+        }
+        .card .label {
+            font-size: 13px;
+            color: #909399;
+        }
+        .card .value {
+            font-size: 26px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        form.query {
+            background: #fff;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        select, input[type=text] {
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input[type=text] {
+            width: 220px;
+        }
+        button {
+            height: 32px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 4px;
+            background: #409eff;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        a.reset {
+            font-size: 13px;
+            color: #409eff;
+            text-decoration: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+        }
+        th, td {
+            padding: 10px 12px;
+            font-size: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ebeef5;
+        }
+        th {
+            background: #fafafa;
+            color: #606266;
+            font-weight: 600;
+        }
+        tr:hover td {
+            background: #f7fbff;
+        }
+        .tag {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        .tag-pending { background: #fdf6ec; color: #e6a23c; }
+        .tag-approved { background: #f0f9eb; color: #67c23a; }
+        .tag-rejected { background: #fef0f0; color: #f56c6c; }
+        .tag-cancelled { background: #f4f4f5; color: #909399; }
+        .pager {
+            margin-top: 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 13px;
+            color: #606266;
+        }
+        .pager a {
+            color: #409eff;
+            text-decoration: none;
+        }
+        .empty {
+            padding: 32px;
+            text-align: center;
+            color: #909399;
+            background: #fff;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>实验室设备分时预约 · 数据看板</h1>
+
+<div class="cards">
+    <div class="card">
+        <div class="label">预约总数</div>
+        <div class="value" th:text="${total}">0</div>
+    </div>
+    <div class="card">
+        <div class="label">待审核</div>
+        <div class="value" th:text="${pendingCount}">0</div>
+    </div>
+    <div class="card">
+        <div class="label">已通过</div>
+        <div class="value" th:text="${approvedCount}">0</div>
+    </div>
+    <div class="card">
+        <div class="label">已取消</div>
+        <div class="value" th:text="${cancelledCount}">0</div>
+    </div>
+</div>
+
+<form class="query" method="get" th:action="@{/dashboard}">
+    <label for="status">状态</label>
+    <select id="status" name="status">
+        <option value="" th:selected="${status == ''}">全部</option>
+        <option value="PENDING" th:selected="${status == 'PENDING'}">待审核</option>
+        <option value="APPROVED" th:selected="${status == 'APPROVED'}">已通过</option>
+        <option value="REJECTED" th:selected="${status == 'REJECTED'}">已驳回</option>
+        <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">已取消</option>
+    </select>
+    <label for="keyword">关键词</label>
+    <input id="keyword" type="text" name="keyword" th:value="${keyword}" placeholder="设备名称或用途">
+    <button type="submit">查询</button>
+    <a class="reset" th:href="@{/dashboard}">重置</a>
+</form>
+
+<table th:if="${not #lists.isEmpty(page.content)}">
+    <thead>
+    <tr>
+        <th>编号</th>
+        <th>设备</th>
+        <th>实验室</th>
+        <th>预约人</th>
+        <th>开始时间</th>
+        <th>结束时间</th>
+        <th>用途</th>
+        <th>状态</th>
+        <th>提交时间</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${page.content}">
+        <td th:text="${r.id}">1</td>
+        <td th:text="${r.equipment.name}">示波器</td>
+        <td th:text="${r.equipment.lab.name}">嵌入式实验室</td>
+        <td th:text="${r.user.nickname}">张三</td>
+        <td th:text="${#temporals.format(r.startTime, 'yyyy-MM-dd HH:mm')}">2026-12-26 09:00</td>
+        <td th:text="${#temporals.format(r.endTime, 'yyyy-MM-dd HH:mm')}">2026-12-26 11:00</td>
+        <td th:text="${r.purpose}">课程设计</td>
+        <td>
+            <span th:if="${r.status == 'PENDING'}" class="tag tag-pending">待审核</span>
+            <span th:if="${r.status == 'APPROVED'}" class="tag tag-approved">已通过</span>
+            <span th:if="${r.status == 'REJECTED'}" class="tag tag-rejected">已驳回</span>
+            <span th:if="${r.status == 'CANCELLED'}" class="tag tag-cancelled">已取消</span>
+        </td>
+        <td th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">2026-12-23 10:00</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="empty" th:if="${#lists.isEmpty(page.content)}">没有符合条件的预约记录</div>
+
+<div class="pager">
+    <span th:text="'第 ' + (${page.number} + 1) + ' / ' + ${page.totalPages} + ' 页，共 ' + ${page.totalElements} + ' 条'">第 1 / 1 页</span>
+    <a th:if="${page.number > 0}"
+       th:href="@{/dashboard(status=${status}, keyword=${keyword}, page=${page.number - 1})}">上一页</a>
+    <a th:if="${page.number < page.totalPages - 1}"
+       th:href="@{/dashboard(status=${status}, keyword=${keyword}, page=${page.number + 1})}">下一页</a>
+</div>
+
+</body>
+</html>

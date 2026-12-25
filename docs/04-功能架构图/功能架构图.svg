@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1060" viewBox="0 0 1240 1060" font-family="Microsoft YaHei, Arial, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#409eff"/>
+    </marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#67c23a"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="1060" fill="#ffffff"/>
+
+  <text x="40" y="44" font-size="22" font-weight="600" fill="#1f2d3d">实验室设备分时预约系统 · 功能架构图</text>
+  <text x="40" y="66" font-size="13" fill="#909399">左侧 Spring Boot 后端四层，右侧 uni-app 工程四类目录（pages / components / utils / api），中间为 HTTP 请求链路，底部为外部依赖与降级</text>
+
+  <!-- 后端容器 -->
+  <rect x="30" y="90" width="640" height="800" rx="10" fill="#f7f9fc" stroke="#d6e2f0"/>
+  <text x="50" y="120" font-size="16" font-weight="600" fill="#1f2d3d">后端 backend（Spring Boot 4.0.8，端口 8080，包 edu.nxu.lab）</text>
+
+  <!-- Controller -->
+  <g>
+    <rect x="50" y="140" width="600" height="126" rx="8" fill="#ffffff" stroke="#9ec9f5"/>
+    <rect x="50" y="140" width="600" height="30" rx="8" fill="#409eff"/>
+    <rect x="50" y="160" width="600" height="10" fill="#409eff"/>
+    <text x="66" y="161" font-size="14" font-weight="600" fill="#ffffff">controller · 接口层（接收请求、参数校验、返回 Result）</text>
+    <text x="66" y="193" font-size="12.5" fill="#303133">AuthController　LaboratoryController　EquipmentController</text>
+    <text x="66" y="217" font-size="12.5" fill="#303133">ReservationController　UploadController　DashboardController</text>
+    <text x="66" y="243" font-size="12" fill="#909399">@RestController / @Valid / @RequestAttribute("currentUserId")</text>
+  </g>
+
+  <!-- Service -->
+  <g>
+    <rect x="50" y="292" width="600" height="126" rx="8" fill="#ffffff" stroke="#9ec9f5"/>
+    <rect x="50" y="292" width="600" height="30" rx="8" fill="#63a8f5"/>
+    <rect x="50" y="312" width="600" height="10" fill="#63a8f5"/>
+    <text x="66" y="313" font-size="14" font-weight="600" fill="#ffffff">service · 业务层（业务规则、冲突校验、事务边界）</text>
+    <text x="66" y="345" font-size="12.5" fill="#303133">AuthService　UserService　LaboratoryService</text>
+    <text x="66" y="369" font-size="12.5" fill="#303133">EquipmentService　ReservationService</text>
+    <text x="66" y="395" font-size="12" fill="#909399">时段冲突检测、管理员权限校验、设备编号唯一性</text>
+  </g>
+
+  <!-- Repository -->
+  <g>
+    <rect x="50" y="444" width="600" height="126" rx="8" fill="#ffffff" stroke="#9ec9f5"/>
+    <rect x="50" y="444" width="600" height="30" rx="8" fill="#82bbf7"/>
+    <rect x="50" y="464" width="600" height="10" fill="#82bbf7"/>
+    <text x="66" y="465" font-size="14" font-weight="600" fill="#ffffff">repository · 数据访问层（派生查询 + Pageable + @Query）</text>
+    <text x="66" y="497" font-size="12.5" fill="#303133">UserRepository　LaboratoryRepository</text>
+    <text x="66" y="521" font-size="12.5" fill="#303133">EquipmentRepository（search / findByNameContaining / findByLabId）</text>
+    <text x="66" y="545" font-size="12.5" fill="#303133">ReservationRepository（mine / all / 冲突查询 / 统计）</text>
+  </g>
+
+  <!-- Entity -->
+  <g>
+    <rect x="50" y="596" width="600" height="118" rx="8" fill="#ffffff" stroke="#9ec9f5"/>
+    <rect x="50" y="596" width="600" height="30" rx="8" fill="#a5cff9"/>
+    <rect x="50" y="616" width="600" height="10" fill="#a5cff9"/>
+    <text x="66" y="617" font-size="14" font-weight="600" fill="#1f2d3d">entity · 实体层（JPA 关联映射）</text>
+    <text x="66" y="649" font-size="12.5" fill="#303133">User　Laboratory　Equipment　Reservation</text>
+    <text x="66" y="673" font-size="12" fill="#f56c6c">@ManyToOne：Equipment.lab、Reservation.user、Reservation.equipment</text>
+    <text x="66" y="697" font-size="12" fill="#f56c6c">@OneToMany + @JsonIgnore：反向关联防递归</text>
+  </g>
+
+  <!-- 公共层 -->
+  <g>
+    <rect x="50" y="740" width="600" height="126" rx="8" fill="#fffdf6" stroke="#f0d9a8"/>
+    <rect x="50" y="740" width="600" height="30" rx="8" fill="#e6a23c"/>
+    <rect x="50" y="760" width="600" height="10" fill="#e6a23c"/>
+    <text x="66" y="761" font-size="14" font-weight="600" fill="#ffffff">common / config / auth · 公共设施</text>
+    <text x="66" y="793" font-size="12.5" fill="#303133">Result　BusinessException　GlobalExceptionHandler（统一响应与全局异常）</text>
+    <text x="66" y="817" font-size="12.5" fill="#303133">WebConfig（拦截器注册 + /uploads/** 静态资源映射）</text>
+    <text x="66" y="841" font-size="12.5" fill="#303133">AuthInterceptor　TokenStore（内存 Map token）</text>
+  </g>
+
+  <!-- 数据库 -->
+  <g>
+    <rect x="210" y="898" width="300" height="34" rx="17" fill="#f0f9eb" stroke="#a8dc8a"/>
+    <text x="250" y="920" font-size="13" fill="#529b2e">MySQL 8.0　train_12024242370</text>
+  </g>
+
+  <!-- 链路箭头 -->
+  <path d="M350,266 L350,290" stroke="#409eff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M350,418 L350,442" stroke="#409eff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M350,570 L350,594" stroke="#409eff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M350,714 L350,738" stroke="#409eff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M350,866 L350,896" stroke="#409eff" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+
+  <!-- App 容器 -->
+  <rect x="700" y="90" width="510" height="800" rx="10" fill="#f7f9fc" stroke="#d6e2f0"/>
+  <text x="720" y="120" font-size="16" font-weight="600" fill="#1f2d3d">App（uni-app · Vue 3 · Options API）</text>
+
+  <!-- pages -->
+  <g>
+    <rect x="720" y="140" width="470" height="204" rx="8" fill="#ffffff" stroke="#a8dc8a"/>
+    <rect x="720" y="140" width="470" height="30" rx="8" fill="#67c23a"/>
+    <rect x="720" y="160" width="470" height="10" fill="#67c23a"/>
+    <text x="736" y="161" font-size="14" font-weight="600" fill="#ffffff">pages · 10 个页面（含 3 个 TabBar）</text>
+    <text x="736" y="193" font-size="12.5" fill="#303133">login/login（登录，入口页）</text>
+    <text x="736" y="217" font-size="12.5" fill="#303133">equipment/list（Tab① 设备列表）　equipment/detail</text>
+    <text x="736" y="241" font-size="12.5" fill="#303133">equipment/edit（新增/编辑设备）</text>
+    <text x="736" y="265" font-size="12.5" fill="#303133">reservation/mine（Tab② 我的预约）　reservation/create</text>
+    <text x="736" y="289" font-size="12.5" fill="#303133">reservation/detail　reservation/audit（审核）　mine/mine（Tab③）</text>
+    <text x="736" y="319" font-size="12" fill="#909399">recommend/recommend（实验推荐）　页面只做展示与交互，请求走 api/</text>
+  </g>
+
+  <!-- components -->
+  <g>
+    <rect x="720" y="368" width="470" height="112" rx="8" fill="#ffffff" stroke="#a8dc8a"/>
+    <rect x="720" y="368" width="470" height="30" rx="8" fill="#7cc95a"/>
+    <rect x="720" y="388" width="470" height="10" fill="#7cc95a"/>
+    <text x="736" y="389" font-size="14" font-weight="600" fill="#ffffff">components · 自定义组件（easycom）</text>
+    <text x="736" y="421" font-size="12.5" fill="#303133">equipment-card：props 传设备对象，点击 $emit('tap')</text>
+    <text x="736" y="445" font-size="12.5" fill="#303133">state-view：三态占位，Loading / Empty / Error，$emit('retry')</text>
+    <text x="736" y="469" font-size="12" fill="#909399">目录名与文件名同名，页面直接写标签，无需 import</text>
+  </g>
+
+  <!-- api -->
+  <g>
+    <rect x="720" y="504" width="470" height="138" rx="8" fill="#ffffff" stroke="#a8dc8a"/>
+    <rect x="720" y="504" width="470" height="30" rx="8" fill="#8fd46f"/>
+    <rect x="720" y="524" width="470" height="10" fill="#8fd46f"/>
+    <text x="736" y="525" font-size="14" font-weight="600" fill="#ffffff">api · 接口定义（按后端 Controller 分文件）</text>
+    <text x="736" y="557" font-size="12.5" fill="#303133">auth.js（login / logout / me / updateAvatar）</text>
+    <text x="736" y="581" font-size="12.5" fill="#303133">equipment.js（list / detail / create / update / remove）</text>
+    <text x="736" y="605" font-size="12.5" fill="#303133">reservation.js（create / mine / detail / cancel / audit）</text>
+    <text x="736" y="629" font-size="12.5" fill="#303133">laboratory.js（list）　recommend.js（getRecommend）</text>
+  </g>
+
+  <!-- utils -->
+  <g>
+    <rect x="720" y="666" width="470" height="86" rx="8" fill="#ffffff" stroke="#a8dc8a"/>
+    <rect x="720" y="666" width="470" height="30" rx="8" fill="#a5dd8b"/>
+    <rect x="720" y="686" width="470" height="10" fill="#a5dd8b"/>
+    <text x="736" y="687" font-size="14" font-weight="600" fill="#1f2d3d">utils · 工具函数</text>
+    <text x="736" y="719" font-size="12.5" fill="#303133">dict.js：状态文案映射、日期格式化</text>
+    <text x="736" y="743" font-size="12" fill="#909399">避免各页面重复写状态字典</text>
+  </g>
+
+  <!-- common -->
+  <g>
+    <rect x="720" y="776" width="470" height="90" rx="8" fill="#fffdf6" stroke="#f0d9a8"/>
+    <rect x="720" y="776" width="470" height="30" rx="8" fill="#e6a23c"/>
+    <rect x="720" y="796" width="470" height="10" fill="#e6a23c"/>
+    <text x="736" y="797" font-size="14" font-weight="600" fill="#ffffff">common · 脚手架公共层 + 本地存储</text>
+    <text x="736" y="829" font-size="12.5" fill="#303133">config.js（BASE_URL / TOKEN_KEY / fullUrl）　request.js（请求封装、注入 token）</text>
+    <text x="736" y="853" font-size="12.5" fill="#303133">storage：token（鉴权）　currentUser（昵称与角色）</text>
+  </g>
+
+  <!-- 链路：App -> 后端 -->
+  <path d="M696,300 L676,300" stroke="#67c23a" stroke-width="1.6" fill="none"/>
+  <path d="M676,300 L676,200 L656,200" stroke="#67c23a" stroke-width="1.6" fill="none" marker-end="url(#b)"/>
+  <text x="560" y="120" font-size="12" fill="#67c23a" text-anchor="middle" transform="rotate(-90 560 190)"></text>
+  <text x="676" y="330" font-size="12" fill="#67c23a">HTTP JSON</text>
+  <text x="676" y="348" font-size="12" fill="#67c23a">/api/**</text>
+  <text x="676" y="366" font-size="12" fill="#67c23a">Bearer token</text>
+
+  <!-- 外部依赖与降级（F17 实验推荐） -->
+  <path d="M150,890 L150,942" stroke="#e6a23c" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+
+  <g>
+    <rect x="30" y="946" width="1180" height="94" rx="10" fill="#fffdf6" stroke="#f0d9a8" stroke-dasharray="6 4"/>
+    <text x="50" y="972" font-size="14" font-weight="600" fill="#1f2d3d">外部依赖与降级 · F17 实验推荐（结果不落库，不新增数据表，ER 图与 schema.sql 不变）</text>
+
+    <rect x="50" y="984" width="470" height="46" rx="8" fill="#ffffff" stroke="#f0d9a8"/>
+    <text x="66" y="1004" font-size="12.5" fill="#303133">RecommendController · RecommendService</text>
+    <text x="66" y="1022" font-size="11.5" fill="#909399">年级 → 提示词；超时 10s；内存缓存 10 分钟；只取 AVAILABLE 设备</text>
+
+    <rect x="546" y="984" width="300" height="46" rx="8" fill="#fdf6ec" stroke="#e6a23c"/>
+    <text x="562" y="1004" font-size="12.5" fill="#303133">大模型服务（HTTP，可选）</text>
+    <text x="562" y="1022" font-size="11.5" fill="#909399">Key 只在后端配置，不下发 App</text>
+
+    <rect x="872" y="984" width="322" height="46" rx="8" fill="#f0f9eb" stroke="#a8dc8a"/>
+    <text x="888" y="1004" font-size="12.5" fill="#303133">本地规则兜底（source=RULE）</text>
+    <text x="888" y="1022" font-size="11.5" fill="#909399">超时 / 异常 / 解析失败时启用，不返回 500</text>
+
+    <path d="M522,1007 L544,1007" stroke="#409eff" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+    <path d="M848,1007 L870,1007" stroke="#67c23a" stroke-width="1.4" fill="none" marker-end="url(#b)"/>
+  </g>
+</svg>

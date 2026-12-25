@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验室设备分时预约系统 · 产品需求设计文档</title>
+<style>
+    body { font-family: "Microsoft YaHei", Arial, sans-serif; margin: 36px auto; max-width: 900px; color: #222; line-height: 1.8; }
+    h1 { font-size: 26px; text-align: center; margin-bottom: 4px; }
+    .sub { text-align: center; color: #888; font-size: 14px; margin-bottom: 28px; }
+    h2 { font-size: 19px; border-left: 4px solid #409eff; padding-left: 10px; margin-top: 34px; }
+    h3 { font-size: 15px; margin-top: 22px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13px; }
+    th, td { border: 1px solid #d9dde3; padding: 7px 10px; vertical-align: top; }
+    th { background: #f4f7fb; text-align: left; }
+    code { font-family: Consolas, monospace; background: #f5f6f7; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    pre { background: #f7f8fa; border: 1px solid #e5e8ee; padding: 12px; font-size: 12px; line-height: 1.6; overflow-x: auto; }
+    .note { background: #fdf6ec; border-left: 4px solid #e6a23c; padding: 10px 14px; font-size: 13px; }
+    ul, ol { padding-left: 22px; }
+</style>
+</head>
+<body>
+
+<h1>实验室设备分时预约系统 · 产品需求设计文档</h1>
+<div class="sub">学号 12024242370　姓名 王博正　版本 v1.3　日期 2026-12-25</div>
+
+<h2>1. 项目概述</h2>
+<p>高校实验室里的示波器、开发板、GPU 工作站等设备数量有限，学生使用前通常靠线下登记或群内约定，容易出现时间冲突、设备去向不明、管理员无法统计使用情况的问题。</p>
+<p>本项目做一个「实验室设备分时预约系统」：学生在 Android App 上按时间段预约设备，管理员维护设备台账并审核预约，教师可通过后端数据看板页查看全部预约与统计。</p>
+
+<h2>2. 角色与权限</h2>
+<table>
+    <thead><tr><th style="width:130px">角色</th><th>说明</th><th>可做的事</th></tr></thead>
+    <tbody>
+    <tr><td>学生（STUDENT）</td><td>普通使用者，演示账号 demo / 123456</td><td>浏览与筛选设备、查看设备详情、提交预约、查看我的预约、取消预约、上传头像、查看按年级的实验推荐</td></tr>
+    <tr><td>管理员（ADMIN）</td><td>实验室管理员，演示账号 admin / 123456</td><td>学生全部权限（含实验推荐），另可新增/编辑/删除设备、查看全部预约，并在 App「预约审核」页通过或驳回预约</td></tr>
+    </tbody>
+</table>
+<p>登录账号由 <code>data.sql</code> 预置，不提供注册接口（与课程约定一致）。token 存在后端内存 Map，App 端 storage key 为 <code>token</code>，请求头统一 <code>Authorization: Bearer &lt;token&gt;</code>。</p>
+
+<h2>3. 功能清单</h2>
+<table>
+    <thead><tr><th style="width:70px">编号</th><th style="width:130px">功能</th><th>说明</th><th style="width:120px">对应接口</th></tr></thead>
+    <tbody>
+    <tr><td>F01</td><td>用户登录</td><td>账号密码登录，成功后保存 token 与昵称角色到本地存储</td><td>API01</td></tr>
+    <tr><td>F02</td><td>退出登录</td><td>清后端 token 与本地存储，回到登录页</td><td>API02</td></tr>
+    <tr><td>F03</td><td>查看个人信息</td><td>昵称、账号、角色、电话、注册时间</td><td>API03</td></tr>
+    <tr><td>F04</td><td>上传头像</td><td>拍照或从相册选图，上传后保存相对路径</td><td>API12 + API04</td></tr>
+    <tr><td>F05</td><td>实验室列表</td><td>筛选下拉使用，按名称排序</td><td>API05</td></tr>
+    <tr><td>F06</td><td>设备列表（条件查询 + 分页）</td><td>按名称关键字、实验室、状态筛选，Loading / Empty / Error 三态，可翻页</td><td>API07</td></tr>
+    <tr><td>F07</td><td>设备详情</td><td>设备图片、编号、状态、所属实验室与位置、说明</td><td>API08</td></tr>
+    <tr><td>F08</td><td>新增设备</td><td>管理员表单：名称、编号、状态、实验室、说明、图片，带前端校验</td><td>API09 + API12</td></tr>
+    <tr><td>F09</td><td>编辑设备</td><td>管理员修改设备信息，编号唯一性校验</td><td>API10</td></tr>
+    <tr><td>F10</td><td>删除设备</td><td>管理员删除，仍有未结束预约时拒绝</td><td>API11</td></tr>
+    <tr><td>F11</td><td>提交预约</td><td>选日期与起止时间、填用途，前端校验 + 后端时段冲突校验</td><td>API13</td></tr>
+    <tr><td>F12</td><td>我的预约</td><td>按状态筛选、分页、三态，涉及自己的全部预约</td><td>API14</td></tr>
+    <tr><td>F13</td><td>预约详情</td><td>设备、实验室、时间段、用途、状态、提交时间</td><td>API16</td></tr>
+    <tr><td>F14</td><td>取消预约</td><td>待审核或已通过的预约可由本人取消</td><td>API17</td></tr>
+    <tr><td>F15</td><td>审核预约</td><td>管理员在 App「预约审核」页按状态筛选全部预约，对待审核记录点通过或驳回（二次确认，通过前后端复核时段冲突）</td><td>API15 + API18</td></tr>
+    <tr><td>F16</td><td>数据看板页</td><td>Thymeleaf 页面：统计卡片 + 预约列表 + 状态与关键字条件查询</td><td>API19</td></tr>
+    <tr><td>F17</td><td>实验推荐</td><td>按年级（大一~大四）推荐适合做的实验，返回名称、推荐理由与难度；大模型超时或异常时用本地规则兜底，结果不落库</td><td>API20</td></tr>
+    </tbody>
+</table>
+
+<h2>4. 主要业务流程</h2>
+<h3>4.1 登录与鉴权</h3>
+<ol>
+    <li>App 提交账号密码 → 后端校验 → 生成 UUID token 存入内存 Map → 返回 token、昵称、角色。</li>
+    <li>App 把 token 存进本地 storage，之后每个请求由请求封装自动加上 <code>Authorization: Bearer</code> 头。</li>
+    <li>后端拦截器校验 token 并把 userId 放进 request；校验失败返回 HTTP 200 + <code>code 401</code>，App 清本地 token 并回到登录页。</li>
+</ol>
+
+<h3>4.2 设备预约</h3>
+<ol>
+    <li>学生在设备列表用关键字 / 实验室 / 状态筛选，点开设备详情。</li>
+    <li>点「预约该设备」进入表单，选择日期与起止时间、填写用途。</li>
+    <li>前端校验：必填、结束时间晚于开始时间、开始时间晚于当前时间、用途不超过 255 字。</li>
+    <li>后端二次校验：设备必须为 AVAILABLE；同一设备在 PENDING / APPROVED 状态下时间段不得重叠。</li>
+    <li>校验通过后落库，状态为 PENDING，学生可在「我的预约」看到。</li>
+</ol>
+
+<h3>4.3 审核与取消</h3>
+<ol>
+    <li>管理员在「我的」页点「预约审核」卡片进入审核页，默认筛选待审核；列表显示申请人、实验室、起止时间与用途。</li>
+    <li>点「通过」或「驳回」后弹二次确认，确认后调用审核接口；通过前后端再查一次冲突，避免两条待审核记录时段重叠。</li>
+    <li>已处理的记录不再显示按钮，只保留「查看详情」入口；非管理员进入该页会被提示并自动返回上一页。</li>
+    <li>学生可在待审核或已通过状态下取消，取消后状态为 CANCELLED，该时段释放。</li>
+</ol>
+
+<h3>4.4 实验推荐</h3>
+<ol>
+    <li>学生在设备列表点顶部「实验推荐」入口进入推荐页，用年级 Tab 选择大一 / 大二 / 大三 / 大四。</li>
+    <li>App 调用 <code>GET /api/recommend?grade=大一</code>（带 Bearer token），后端鉴权后交给 RecommendService 处理。</li>
+    <li>后端把年级与当前 <code>status = AVAILABLE</code> 的设备名称拼成提示词，调用大模型服务，超时 10 秒。</li>
+    <li>返回内容解析为若干条推荐（名称、推荐理由、难度），<code>source</code> 为 <code>AI</code>；同一用户同一年级的请求在内存缓存 10 分钟，不重复调用大模型。</li>
+    <li>大模型超时、报错或返回内容无法解析时，后端改用本地规则表（年级 → 设备类别）生成推荐，并把 <code>source</code> 置为 <code>RULE</code>，接口仍返回 code 0，页面只把小字提示改为「本地规则推荐」，不报错、不白屏。</li>
+    <li>推荐结果只在内存短暂缓存，<b>不写入数据库</b>：不新增数据表，ER 图与 schema.sql 保持不变；大模型 API Key 只存在于后端配置，接口不返回 Key 与提示词。</li>
+</ol>
+
+<h2>5. 页面结构（10 个页面，3 个 TabBar）</h2>
+<table>
+    <thead><tr><th style="width:200px">页面</th><th style="width:90px">类型</th><th>内容与跳转</th></tr></thead>
+    <tbody>
+    <tr><td>pages/login/login</td><td>入口页</td><td>账号密码表单与前端校验，登录成功 switchTab 进设备列表</td></tr>
+    <tr><td>pages/equipment/list</td><td>TabBar ①</td><td>搜索框、实验室下拉、状态标签、设备卡片列表、三态、分页；管理员多一个「新增设备」入口</td></tr>
+    <tr><td>pages/reservation/mine</td><td>TabBar ②</td><td>状态标签切换、预约卡片列表、三态、分页</td></tr>
+    <tr><td>pages/mine/mine</td><td>TabBar ③</td><td>头像上传、个人信息、演示账号提示、退出登录</td></tr>
+    <tr><td>pages/equipment/detail</td><td>普通页</td><td>设备详情；学生点「预约该设备」跳提交页；管理员可编辑、删除</td></tr>
+    <tr><td>pages/equipment/edit</td><td>普通页</td><td>新增 / 编辑设备表单，含图片选择上传</td></tr>
+    <tr><td>pages/reservation/create</td><td>普通页</td><td>预约表单，日期与起止时间选择、用途输入、前端校验</td></tr>
+    <tr><td>pages/reservation/detail</td><td>普通页</td><td>预约详情，可取消预约</td></tr>
+    <tr><td>pages/reservation/audit</td><td>普通页</td><td>管理员专属：状态筛选 + 全部预约卡片（申请人 / 实验室 / 时段 / 用途）+ 通过 / 驳回，由「我的」页管理员卡片进入</td></tr>
+    <tr><td>pages/recommend/recommend</td><td>普通页</td><td>年级 Tab（大一~大四）+ 推荐卡片（名称 / 理由 / 难度）+ 数据来源小字，由设备列表顶部入口进入</td></tr>
+    </tbody>
+</table>
+<p>自定义组件：<code>components/equipment-card</code>（props 传入设备对象，点击 <code>$emit('tap')</code> 交给页面跳转）、<code>components/state-view</code>（三态占位，<code>$emit('retry')</code> 触发重试）。两者都符合 easycom 目录规范，页面里直接使用，无需 import。</p>
+
+<h2>6. 数据模型概览</h2>
+<table>
+    <thead><tr><th style="width:150px">表</th><th>关键字段</th><th style="width:200px">关联</th></tr></thead>
+    <tbody>
+    <tr><td>users</td><td>id、username（唯一）、password、nickname、role、phone、avatar、created_at</td><td>1 : N reservations</td></tr>
+    <tr><td>laboratories</td><td>id、name（唯一）、location、capacity、description、created_at</td><td>1 : N equipments</td></tr>
+    <tr><td>equipments</td><td>id、name、code（唯一）、status、description、image_path、lab_id、created_at</td><td>N : 1 laboratories；1 : N reservations</td></tr>
+    <tr><td>reservations</td><td>id、user_id、equipment_id、start_time、end_time、purpose、status、created_at</td><td>N : 1 users / equipments</td></tr>
+    </tbody>
+</table>
+<p>完整字段、类型与约束见《02-ER图》中的 ER 图与 <code>schema.sql</code>，两者逐字段一致。</p>
+
+<h2>7. 技术口径与降级声明</h2>
+<table>
+    <thead><tr><th style="width:170px">项</th><th>实际情况</th></tr></thead>
+    <tbody>
+    <tr><td>后端</td><td>Spring Boot 4.0.8，JDK 17 字节码（<code>java.version=17</code>），本机运行 JDK 24.0.2，Maven 3.9.11</td></tr>
+    <tr><td>数据库</td><td>MySQL 8.0.43（任务书环境为 8.4.11）。建表脚本只使用 8.0 与 8.4 都支持的语法，库名 <code>train_12024242370</code>，字符集 utf8mb4</td></tr>
+    <tr><td>前端</td><td>经典 uni-app + Vue 3 + Options API + JavaScript，不使用 Composition API / TypeScript / UTS</td></tr>
+    <tr><td>未引入</td><td>Spring Security、MyBatis-Plus、第三方前端 UI 库、H5 预览</td></tr>
+    <tr><td>外部依赖</td><td>大模型 HTTP 服务（仅 F17 使用），默认接入智谱 GLM-4-Flash 免费档，走 OpenAI 兼容的 <code>/chat/completions</code> 协议。API Key 与地址写在 <code>backend/src/main/resources/application.properties</code>，不入仓库、不下发 App，App 只与本项目后端通信</td></tr>
+    <tr><td>降级 1</td><td>不提供注册接口，账号由 <code>data.sql</code> 预置（符合微课②约定）</td></tr>
+    <tr><td>降级 2</td><td>审核页只提供「通过 / 驳回」两个动作，不做批量审核，也不能替学生修改预约时段；冲突复核仍在后端完成，App 端不重复实现</td></tr>
+    <tr><td>降级 3</td><td>密码明文比较，仅用于教学演示，注释中已标明生产环境必须用 BCrypt</td></tr>
+    <tr><td>降级 4</td><td>不加下拉刷新（onPullDownRefresh），列表刷新用 onShow 重新请求</td></tr>
+    <tr><td>降级 5</td><td>大模型调用超时 10 秒；超时、异常或解析失败一律降级为本地规则，响应 <code>source=RULE</code>，不返回 500、不阻塞主链路</td></tr>
+    <tr><td>降级 6</td><td>推荐结果不落库：不新增推荐表，仅内存缓存 10 分钟，ER 图与 schema.sql 无需改动</td></tr>
+    </tbody>
+</table>
+
+<div class="note">
+说明：本机 MySQL 为 8.0.43，与任务书写的 8.4.11 存在小版本差异，已在需求文档如实声明；项目未使用任何 8.4 独有语法，切到 8.4 只需改连接配置。
+</div>
+
+<h2>8. 验收对照</h2>
+<table>
+    <thead><tr><th style="width:220px">任务书硬指标</th><th>本项目实现</th></tr></thead>
+    <tbody>
+    <tr><td>App ≥5 个页面，含 2–3 个 TabBar 页</td><td>10 个页面，3 个 TabBar 页</td></tr>
+    <tr><td>≥1 个 easycom 自定义组件，props 与 $emit 通信</td><td>equipment-card、state-view 两个</td></tr>
+    <tr><td>列表 → 详情 → 新增 →（编辑或删除）闭环</td><td>设备列表 → 设备详情 → 新增设备 → 编辑 / 删除</td></tr>
+    <tr><td>≥1 个带前端校验的表单</td><td>登录、新增/编辑设备、提交预约三个表单</td></tr>
+    <tr><td>列表页 Loading / Empty / Error 三态</td><td>设备列表与我的预约均使用 state-view，Error 可重试</td></tr>
+    <tr><td>≥1 处 uni.setStorage</td><td>token 与 currentUser</td></tr>
+    <tr><td>登录态统一约定</td><td>内存 Map token、Bearer 头、storage key 为 token、鉴权失败 HTTP 200 + code 401</td></tr>
+    <tr><td>≥1 项设备能力</td><td>uni.chooseImage 选图/拍照，用于设备图片与头像，上传走 MultipartFile</td></tr>
+    <tr><td>≥3 张表，≥1 处关联</td><td>4 张表，3 处一对多</td></tr>
+    <tr><td>Controller / Service / Repository 三层</td><td>controller 6 个、service 5 个、repository 4 个</td></tr>
+    <tr><td>≥3 个派生查询 + 分页或 @Query</td><td>4 个 Repository 共 15 个派生查询，另有 2 个 @Query 与 Pageable 分页</td></tr>
+    <tr><td>@Valid + @ControllerAdvice + 统一响应体</td><td>Result、BusinessException、GlobalExceptionHandler</td></tr>
+    <tr><td>手写 schema.sql + 种子数据</td><td>schema.sql + data.sql，ddl-auto=validate</td></tr>
+    <tr><td>≥8 个 REST 接口，含条件查询与分页</td><td>19 个 JSON 接口 + 1 个看板页</td></tr>
+    <tr><td>图片上传 + 静态资源映射</td><td>MultipartFile 落盘 + /uploads/** 映射，数据库只存相对路径</td></tr>
+    <tr><td>1 个 Thymeleaf 看板页</td><td>/dashboard，列表 + 条件查询</td></tr>
+    </tbody>
+</table>
+
+<h2>9. 版本变更记录</h2>
+<table>
+    <thead><tr><th style="width:80px">版本</th><th style="width:120px">日期</th><th>变更内容</th></tr></thead>
+    <tbody>
+    <tr><td>v1.0</td><td>2026-12-24</td><td>首版：F01–F16，覆盖登录、设备维护、预约、审核与数据看板</td></tr>
+    <tr><td>v1.1</td><td>2026-12-24</td><td>新增 F17 实验推荐（大模型 + 本地规则降级，结果不落库）与 API20、推荐页；ER 图、schema.sql、data.sql 不变</td></tr>
+    <tr><td>v1.2</td><td>2026-12-24</td><td>补齐 F15 的 App 端「预约审核」页（pages/reservation/audit），页面数 8→10；删除原「不提供 App 端审核页面」的降级声明</td></tr>
+    <tr><td>v1.3</td><td>2026-12-25</td><td>补充外部依赖说明：默认接入智谱 GLM-4-Flash 免费档（OpenAI 兼容协议），实测 key 可用、glm-5.x 无资源包会 429 降级</td></tr>
+    </tbody>
+</table>
+
+</body>
+</html>

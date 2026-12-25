@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1030" viewBox="0 0 1300 1030" font-family="Microsoft YaHei, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#606266"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1300" height="1030" fill="#ffffff"/>
+
+  <text x="40" y="42" font-size="22" font-weight="600" fill="#1f2d3d">实验室设备分时预约系统 · ER 图（4 张表，3 处一对多关联）</text>
+  <text x="40" y="64" font-size="13" fill="#909399">库名 train_12024242370，字符集 utf8mb4；PK 主键，UK 唯一键，FK 外键；字段与 schema.sql 逐字段一致</text>
+
+  <!-- ============ users ============ -->
+  <g>
+    <rect x="40" y="80" width="300" height="256" rx="6" fill="#ffffff" stroke="#c6d4e4"/>
+    <rect x="40" y="80" width="300" height="36" rx="6" fill="#409eff"/>
+    <rect x="40" y="104" width="300" height="12" fill="#409eff"/>
+    <text x="56" y="104" font-size="15" font-weight="600" fill="#ffffff">users（用户表）</text>
+
+    <text x="56" y="133" font-size="13" fill="#1f2d3d" font-weight="600">id</text>
+    <text x="200" y="133" font-size="12" fill="#909399">BIGINT</text>
+    <text x="286" y="133" font-size="11" fill="#e6a23c" font-weight="600">PK</text>
+
+    <text x="56" y="159" font-size="13" fill="#1f2d3d">username</text>
+    <text x="200" y="159" font-size="12" fill="#909399">VARCHAR(50)</text>
+    <text x="286" y="159" font-size="11" fill="#67c23a" font-weight="600">UK</text>
+
+    <text x="56" y="185" font-size="13" fill="#1f2d3d">password</text>
+    <text x="200" y="185" font-size="12" fill="#909399">VARCHAR(100)</text>
+
+    <text x="56" y="211" font-size="13" fill="#1f2d3d">nickname</text>
+    <text x="200" y="211" font-size="12" fill="#909399">VARCHAR(50)</text>
+
+    <text x="56" y="237" font-size="13" fill="#1f2d3d">role</text>
+    <text x="200" y="237" font-size="12" fill="#909399">VARCHAR(20)</text>
+
+    <text x="56" y="263" font-size="13" fill="#1f2d3d">phone</text>
+    <text x="200" y="263" font-size="12" fill="#909399">VARCHAR(20)</text>
+
+    <text x="56" y="289" font-size="13" fill="#1f2d3d">avatar</text>
+    <text x="200" y="289" font-size="12" fill="#909399">VARCHAR(255)</text>
+
+    <text x="56" y="315" font-size="13" fill="#1f2d3d">created_at</text>
+    <text x="200" y="315" font-size="12" fill="#909399">DATETIME</text>
+  </g>
+
+  <!-- ============ laboratories ============ -->
+  <g>
+    <rect x="760" y="80" width="300" height="204" rx="6" fill="#ffffff" stroke="#c6d4e4"/>
+    <rect x="760" y="80" width="300" height="36" rx="6" fill="#67c23a"/>
+    <rect x="760" y="104" width="300" height="12" fill="#67c23a"/>
+    <text x="776" y="104" font-size="15" font-weight="600" fill="#ffffff">laboratories（实验室表）</text>
+
+    <text x="776" y="133" font-size="13" fill="#1f2d3d" font-weight="600">id</text>
+    <text x="920" y="133" font-size="12" fill="#909399">BIGINT</text>
+    <text x="1006" y="133" font-size="11" fill="#e6a23c" font-weight="600">PK</text>
+
+    <text x="776" y="159" font-size="13" fill="#1f2d3d">name</text>
+    <text x="920" y="159" font-size="12" fill="#909399">VARCHAR(100)</text>
+    <text x="1006" y="159" font-size="11" fill="#67c23a" font-weight="600">UK</text>
+
+    <text x="776" y="185" font-size="13" fill="#1f2d3d">location</text>
+    <text x="920" y="185" font-size="12" fill="#909399">VARCHAR(100)</text>
+
+    <text x="776" y="211" font-size="13" fill="#1f2d3d">capacity</text>
+    <text x="920" y="211" font-size="12" fill="#909399">INT</text>
+
+    <text x="776" y="237" font-size="13" fill="#1f2d3d">description</text>
+    <text x="920" y="237" font-size="12" fill="#909399">VARCHAR(500)</text>
+
+    <text x="776" y="263" font-size="13" fill="#1f2d3d">created_at</text>
+    <text x="920" y="263" font-size="12" fill="#909399">DATETIME</text>
+  </g>
+
+  <!-- ============ equipments ============ -->
+  <g>
+    <rect x="760" y="400" width="300" height="256" rx="6" fill="#ffffff" stroke="#c6d4e4"/>
+    <rect x="760" y="400" width="300" height="36" rx="6" fill="#e6a23c"/>
+    <rect x="760" y="424" width="300" height="12" fill="#e6a23c"/>
+    <text x="776" y="424" font-size="15" font-weight="600" fill="#ffffff">equipments（设备表）</text>
+
+    <text x="776" y="453" font-size="13" fill="#1f2d3d" font-weight="600">id</text>
+    <text x="920" y="453" font-size="12" fill="#909399">BIGINT</text>
+    <text x="1006" y="453" font-size="11" fill="#e6a23c" font-weight="600">PK</text>
+
+    <text x="776" y="479" font-size="13" fill="#1f2d3d">name</text>
+    <text x="920" y="479" font-size="12" fill="#909399">VARCHAR(100)</text>
+
+    <text x="776" y="505" font-size="13" fill="#1f2d3d">code</text>
+    <text x="920" y="505" font-size="12" fill="#909399">VARCHAR(50)</text>
+    <text x="1006" y="505" font-size="11" fill="#67c23a" font-weight="600">UK</text>
+
+    <text x="776" y="531" font-size="13" fill="#1f2d3d">status</text>
+    <text x="920" y="531" font-size="12" fill="#909399">VARCHAR(20)</text>
+
+    <text x="776" y="557" font-size="13" fill="#1f2d3d">description</text>
+    <text x="920" y="557" font-size="12" fill="#909399">VARCHAR(500)</text>
+
+    <text x="776" y="583" font-size="13" fill="#1f2d3d">image_path</text>
+    <text x="920" y="583" font-size="12" fill="#909399">VARCHAR(255)</text>
+
+    <text x="776" y="609" font-size="13" fill="#f56c6c" font-weight="600">lab_id</text>
+    <text x="920" y="609" font-size="12" fill="#909399">BIGINT</text>
+    <text x="1006" y="609" font-size="11" fill="#f56c6c" font-weight="600">FK</text>
+
+    <text x="776" y="635" font-size="13" fill="#1f2d3d">created_at</text>
+    <text x="920" y="635" font-size="12" fill="#909399">DATETIME</text>
+  </g>
+
+  <!-- ============ reservations ============ -->
+  <g>
+    <rect x="380" y="720" width="340" height="256" rx="6" fill="#ffffff" stroke="#c6d4e4"/>
+    <rect x="380" y="720" width="340" height="36" rx="6" fill="#f56c6c"/>
+    <rect x="380" y="744" width="340" height="12" fill="#f56c6c"/>
+    <text x="396" y="744" font-size="15" font-weight="600" fill="#ffffff">reservations（预约表）</text>
+
+    <text x="396" y="773" font-size="13" fill="#1f2d3d" font-weight="600">id</text>
+    <text x="560" y="773" font-size="12" fill="#909399">BIGINT</text>
+    <text x="686" y="773" font-size="11" fill="#e6a23c" font-weight="600">PK</text>
+
+    <text x="396" y="799" font-size="13" fill="#f56c6c" font-weight="600">user_id</text>
+    <text x="560" y="799" font-size="12" fill="#909399">BIGINT</text>
+    <text x="686" y="799" font-size="11" fill="#f56c6c" font-weight="600">FK</text>
+
+    <text x="396" y="825" font-size="13" fill="#f56c6c" font-weight="600">equipment_id</text>
+    <text x="560" y="825" font-size="12" fill="#909399">BIGINT</text>
+    <text x="686" y="825" font-size="11" fill="#f56c6c" font-weight="600">FK</text>
+
+    <text x="396" y="851" font-size="13" fill="#1f2d3d">start_time</text>
+    <text x="560" y="851" font-size="12" fill="#909399">DATETIME</text>
+
+    <text x="396" y="877" font-size="13" fill="#1f2d3d">end_time</text>
+    <text x="560" y="877" font-size="12" fill="#909399">DATETIME</text>
+
+    <text x="396" y="903" font-size="13" fill="#1f2d3d">purpose</text>
+    <text x="560" y="903" font-size="12" fill="#909399">VARCHAR(255)</text>
+
+    <text x="396" y="929" font-size="13" fill="#1f2d3d">status</text>
+    <text x="560" y="929" font-size="12" fill="#909399">VARCHAR(20)</text>
+
+    <text x="396" y="955" font-size="13" fill="#1f2d3d">created_at</text>
+    <text x="560" y="955" font-size="12" fill="#909399">DATETIME</text>
+  </g>
+
+  <!-- ============ 关系线 ============ -->
+  <!-- laboratories 1 —— N equipments -->
+  <path d="M910,284 L910,392" stroke="#606266" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <text x="920" y="306" font-size="13" fill="#409eff" font-weight="600">1</text>
+  <text x="920" y="384" font-size="13" fill="#409eff" font-weight="600">N</text>
+  <text x="728" y="352" font-size="12" fill="#909399">一个实验室有多台设备</text>
+
+  <!-- equipments 1 —— N reservations -->
+  <path d="M760,528 L735,528 L735,848 L728,848" stroke="#606266" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <text x="744" y="552" font-size="13" fill="#409eff" font-weight="600">1</text>
+  <text x="744" y="834" font-size="13" fill="#409eff" font-weight="600">N</text>
+  <text x="588" y="700" font-size="12" fill="#909399">一台设备对应多条预约</text>
+
+  <!-- users 1 —— N reservations -->
+  <path d="M190,336 L190,848 L372,848" stroke="#606266" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="358" font-size="13" fill="#409eff" font-weight="600">1</text>
+  <text x="250" y="836" font-size="13" fill="#409eff" font-weight="600">N</text>
+  <text x="52" y="600" font-size="12" fill="#909399">一个用户对应多条预约</text>
+
+  <!-- 状态说明 -->
+  <g>
+    <rect x="40" y="440" width="290" height="196" rx="6" fill="#f7f9fc" stroke="#e2e8f0"/>
+    <text x="56" y="466" font-size="14" font-weight="600" fill="#1f2d3d">枚举取值说明</text>
+    <text x="56" y="492" font-size="12" fill="#606266">users.role：STUDENT / ADMIN</text>
+    <text x="56" y="516" font-size="12" fill="#606266">equipments.status：</text>
+    <text x="72" y="538" font-size="12" fill="#909399">AVAILABLE 可预约</text>
+    <text x="72" y="560" font-size="12" fill="#909399">MAINTENANCE 维护中</text>
+    <text x="72" y="582" font-size="12" fill="#909399">RETIRED 已报废</text>
+    <text x="56" y="606" font-size="12" fill="#606266">reservations.status：</text>
+    <text x="72" y="626" font-size="12" fill="#909399">PENDING / APPROVED / REJECTED / CANCELLED</text>
+  </g>
+</svg>

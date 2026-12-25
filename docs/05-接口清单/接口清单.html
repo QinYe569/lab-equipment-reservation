@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验室设备分时预约系统 · 接口清单</title>
+<style>
+    body { font-family: "Microsoft YaHei", Arial, sans-serif; margin: 32px; color: #222; line-height: 1.7; }
+    h1 { font-size: 24px; border-bottom: 3px solid #409eff; padding-bottom: 8px; }
+    h2 { font-size: 18px; margin-top: 32px; color: #1f2d3d; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 13px; }
+    th, td { border: 1px solid #d9dde3; padding: 8px 10px; vertical-align: top; }
+    th { background: #f4f7fb; text-align: left; }
+    code { font-family: Consolas, monospace; background: #f5f6f7; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    pre { background: #f7f8fa; border: 1px solid #e5e8ee; padding: 12px 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+    .get { background: #67c23a; }
+    .post { background: #409eff; }
+    .put { background: #e6a23c; }
+    .delete { background: #f56c6c; }
+    .page { background: #909399; }
+    .note { background: #fdf6ec; border-left: 4px solid #e6a23c; padding: 10px 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>实验室设备分时预约系统 · 接口清单</h1>
+
+<p>项目：实验室设备分时预约系统　|　学号：12024242370　|　姓名：王博正</p>
+<p>后端：Spring Boot 4.0.8，端口 8080，统一前缀 <code>/api</code>。所有接口返回统一响应体：</p>
+<pre>{"code": 0, "message": "ok", "data": ...}</pre>
+
+<div class="note">
+业务码约定：0 成功 / 400 参数或业务校验失败 / 401 未登录 / 403 无权限 / 404 资源不存在 / 500 服务器内部错误。<br>
+除登录接口外，其余 <code>/api/**</code> 接口都需要请求头 <code>Authorization: Bearer &lt;token&gt;</code>；鉴权失败返回 <b>HTTP 200 + code 401</b>。<br>
+下表 19 个 JSON 接口与 1 个 Thymeleaf 页面，与 <code>controller</code> 包下的 7 个 Controller 一一对应。
+</div>
+
+<h2>一、接口总览</h2>
+<table>
+    <thead>
+    <tr><th>编号</th><th>方法</th><th>路径</th><th>说明</th><th>权限</th><th>对应方法</th></tr>
+    </thead>
+    <tbody>
+    <tr><td>API01</td><td><span class="tag post">POST</span></td><td><code>/api/auth/login</code></td><td>登录，返回 token 与角色</td><td>公开</td><td>AuthController.login</td></tr>
+    <tr><td>API02</td><td><span class="tag post">POST</span></td><td><code>/api/auth/logout</code></td><td>退出登录，删除后端 token</td><td>登录</td><td>AuthController.logout</td></tr>
+    <tr><td>API03</td><td><span class="tag get">GET</span></td><td><code>/api/auth/me</code></td><td>当前登录用户信息</td><td>登录</td><td>AuthController.me</td></tr>
+    <tr><td>API04</td><td><span class="tag put">PUT</span></td><td><code>/api/auth/avatar</code></td><td>保存头像相对路径</td><td>登录</td><td>AuthController.updateAvatar</td></tr>
+    <tr><td>API05</td><td><span class="tag get">GET</span></td><td><code>/api/laboratories</code></td><td>实验室列表</td><td>登录</td><td>LaboratoryController.list</td></tr>
+    <tr><td>API06</td><td><span class="tag get">GET</span></td><td><code>/api/laboratories/{id}</code></td><td>实验室详情</td><td>登录</td><td>LaboratoryController.detail</td></tr>
+    <tr><td>API07</td><td><span class="tag get">GET</span></td><td><code>/api/equipments</code></td><td>设备<b>条件查询 + 分页</b></td><td>登录</td><td>EquipmentController.list</td></tr>
+    <tr><td>API08</td><td><span class="tag get">GET</span></td><td><code>/api/equipments/{id}</code></td><td>设备详情</td><td>登录</td><td>EquipmentController.detail</td></tr>
+    <tr><td>API09</td><td><span class="tag post">POST</span></td><td><code>/api/equipments</code></td><td>新增设备</td><td>管理员</td><td>EquipmentController.create</td></tr>
+    <tr><td>API10</td><td><span class="tag put">PUT</span></td><td><code>/api/equipments/{id}</code></td><td>修改设备</td><td>管理员</td><td>EquipmentController.update</td></tr>
+    <tr><td>API11</td><td><span class="tag delete">DELETE</span></td><td><code>/api/equipments/{id}</code></td><td>删除设备</td><td>管理员</td><td>EquipmentController.delete</td></tr>
+    <tr><td>API12</td><td><span class="tag post">POST</span></td><td><code>/api/upload</code></td><td>图片上传（MultipartFile）</td><td>登录</td><td>UploadController.upload</td></tr>
+    <tr><td>API13</td><td><span class="tag post">POST</span></td><td><code>/api/reservations</code></td><td>提交预约（含时段冲突校验）</td><td>登录</td><td>ReservationController.create</td></tr>
+    <tr><td>API14</td><td><span class="tag get">GET</span></td><td><code>/api/reservations/my</code></td><td>我的预约（分页 + 状态过滤）</td><td>登录</td><td>ReservationController.mine</td></tr>
+    <tr><td>API15</td><td><span class="tag get">GET</span></td><td><code>/api/reservations</code></td><td>全部预约（分页 + 状态过滤）</td><td>管理员</td><td>ReservationController.all</td></tr>
+    <tr><td>API16</td><td><span class="tag get">GET</span></td><td><code>/api/reservations/{id}</code></td><td>预约详情</td><td>本人或管理员</td><td>ReservationController.detail</td></tr>
+    <tr><td>API17</td><td><span class="tag put">PUT</span></td><td><code>/api/reservations/{id}/cancel</code></td><td>取消预约</td><td>本人</td><td>ReservationController.cancel</td></tr>
+    <tr><td>API18</td><td><span class="tag put">PUT</span></td><td><code>/api/reservations/{id}/audit</code></td><td>审核预约（通过 / 驳回）</td><td>管理员</td><td>ReservationController.audit</td></tr>
+    <tr><td>API19</td><td><span class="tag page">GET</span></td><td><code>/dashboard</code></td><td>Thymeleaf 数据看板页（列表 + 条件查询）</td><td>公开</td><td>DashboardController.dashboard</td></tr>
+    <tr><td>API20</td><td><span class="tag get">GET</span></td><td><code>/api/recommend</code></td><td>按年级的实验推荐（大模型 + 规则降级，不落库）</td><td>登录</td><td>RecommendController.recommend</td></tr>
+    </tbody>
+</table>
+
+<h2>二、接口明细</h2>
+
+<h3>API01 登录</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>POST /api/auth/login</code>，Content-Type: application/json</td></tr>
+<tr><th>参数</th><td>username（必填）、password（必填）</td></tr>
+<tr><th>请求样例</th><td><pre>{"username": "demo", "password": "123456"}</pre></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"token": "ebb428b2-b034-43a3-b3d9-99028607e236",
+          "userId": 1, "nickname": "张三", "role": "STUDENT"}}</pre></td></tr>
+<tr><th>错误码</th><td>400 用户名或密码为空；401 用户名或密码错误（HTTP 仍为 200）</td></tr>
+</table>
+
+<h3>API02 退出登录</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>POST /api/auth/logout</code>，Header: Authorization: Bearer &lt;token&gt;</td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok", "data": null}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录</td></tr>
+</table>
+
+<h3>API03 当前用户</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/auth/me</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"id": 1, "username": "demo", "nickname": "张三", "role": "STUDENT",
+          "phone": "13800000001", "avatar": null, "createdAt": "2026-12-01 09:00:00"}}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录；404 用户不存在</td></tr>
+</table>
+
+<h3>API04 保存头像</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>PUT /api/auth/avatar</code>，Body: <code>{"avatar": "/uploads/xxx.png"}</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok", "data": {"id": 1, "avatar": "/uploads/xxx.png", ...}}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录；404 用户不存在</td></tr>
+</table>
+
+<h3>API05 / API06 实验室</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/laboratories</code>　<code>GET /api/laboratories/{id}</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": [{"id": 1, "name": "嵌入式实验室", "location": "实验楼 A301",
+           "capacity": 30, "description": "嵌入式开发与单片机调试",
+           "createdAt": "2026-12-01 10:00:00"}]}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录；404 实验室不存在（仅 API06）</td></tr>
+</table>
+
+<h3>API07 设备条件查询 + 分页</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/equipments?page=0&amp;size=5&amp;keyword=示波器&amp;labId=1&amp;status=AVAILABLE</code></td></tr>
+<tr><th>参数</th><td>page（从 0 开始）、size、sort（如 <code>createdAt,desc</code>）、keyword（名称模糊）、labId、status，后四个均可选</td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"content": [{"id": 1, "name": "示波器 DS1102", "code": "EQ-A301-01",
+            "status": "AVAILABLE", "description": "双通道数字示波器，100MHz",
+            "imagePath": null, "createdAt": "2026-12-02 09:00:00",
+            "lab": {"id": 1, "name": "嵌入式实验室", "location": "实验楼 A301", "capacity": 30}}],
+  "number": 0, "size": 5, "totalElements": 12, "totalPages": 3, "first": true, "last": false}}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录</td></tr>
+</table>
+
+<h3>API08 设备详情</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/equipments/1</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"id": 1, "name": "示波器 DS1102", "code": "EQ-A301-01", "status": "AVAILABLE",
+          "lab": {"id": 1, "name": "嵌入式实验室", "location": "实验楼 A301"}}}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录；404 设备不存在</td></tr>
+</table>
+
+<h3>API09 / API10 / API11 设备新增、修改、删除（管理员）</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>POST /api/equipments</code>　<code>PUT /api/equipments/{id}</code>　<code>DELETE /api/equipments/{id}</code></td></tr>
+<tr><th>请求体</th><td><pre>{"name": "频谱分析仪", "code": "EQ-A301-05", "status": "AVAILABLE",
+ "description": "9kHz-3GHz", "imagePath": "/uploads/xxx.png", "labId": 1}</pre></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok", "data": {"id": 13, "name": "频谱分析仪", "code": "EQ-A301-05", ...}}</pre></td></tr>
+<tr><th>错误码</th><td>400 名称/编号/状态/实验室校验失败、设备编号已存在、删除时仍有未结束预约；401 未登录；403 非管理员；404 设备不存在</td></tr>
+</table>
+
+<h3>API12 图片上传</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>POST /api/upload</code>，multipart/form-data，字段名必须是 <code>file</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok", "data": "/uploads/4ef11885-05fa-43c0-9f6d-5d46389369f2.png"}</pre></td></tr>
+<tr><th>说明</th><td>后端用 UUID 重命名后落盘，数据库只存相对路径，大小上限 5MB</td></tr>
+<tr><th>错误码</th><td>400 文件为空；401 未登录；413 超过 5MB</td></tr>
+</table>
+
+<h3>API13 提交预约</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>POST /api/reservations</code></td></tr>
+<tr><th>请求体</th><td><pre>{"equipmentId": 2, "startTime": "2026-12-28 09:00:00",
+ "endTime": "2026-12-28 11:00:00", "purpose": "逻辑分析仪联调"}</pre></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"id": 5, "status": "PENDING", "startTime": "2026-12-28 09:00:00",
+          "endTime": "2026-12-28 11:00:00", "purpose": "逻辑分析仪联调",
+          "equipment": {"id": 2, "name": "逻辑分析仪 LA1010"}, "user": {"id": 1, "nickname": "张三"}}}</pre></td></tr>
+<tr><th>错误码</th><td>400 用途为空、结束时间早于开始时间、开始时间早于当前时间、该时间段已被预约、设备当前不可预约；401 未登录；404 设备不存在</td></tr>
+</table>
+
+<h3>API14 我的预约</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/reservations/my?page=0&amp;size=5&amp;status=PENDING</code></td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"content": [{"id": 2, "status": "PENDING", "startTime": "2026-12-27 14:00:00",
+            "equipment": {"name": "STM32 开发板套件"}}],
+          "number": 0, "size": 5, "totalElements": 3, "totalPages": 1}}</pre></td></tr>
+<tr><th>错误码</th><td>401 未登录</td></tr>
+</table>
+
+<h3>API15 全部预约（管理员）</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/reservations?page=0&amp;size=10&amp;status=PENDING</code></td></tr>
+<tr><th>错误码</th><td>401 未登录；403 非管理员</td></tr>
+</table>
+
+<h3>API16 预约详情</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/reservations/2</code></td></tr>
+<tr><th>错误码</th><td>401 未登录；403 查看他人预约；404 预约记录不存在</td></tr>
+</table>
+
+<h3>API17 取消预约</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>PUT /api/reservations/5/cancel</code>，无请求体</td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok", "data": {"id": 5, "status": "CANCELLED", ...}}</pre></td></tr>
+<tr><th>错误码</th><td>400 已结束或已取消；401 未登录；403 非本人；404 预约不存在</td></tr>
+</table>
+
+<h3>API18 审核预约（管理员）</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>PUT /api/reservations/3/audit</code>，Body: <code>{"status": "APPROVED"}</code>（或 REJECTED）</td></tr>
+<tr><th>调用方</th><td>App「预约审核」页 <code>pages/reservation/audit</code>：先用 API15 取列表，再逐个提交 API18</td></tr>
+<tr><th>错误码</th><td>400 审核结果非法、非待审核状态、该时段已有通过的预约、设备不可预约；401 未登录；403 非管理员；404 预约不存在</td></tr>
+</table>
+
+<h3>API19 数据看板页（Thymeleaf）</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /dashboard?status=PENDING&amp;keyword=示波器&amp;page=0</code></td></tr>
+<tr><th>返回</th><td>HTML 页面：统计卡片 + 预约列表 + 状态/关键字条件查询 + 上一页/下一页，不做新增、编辑、删除</td></tr>
+</table>
+
+<h3>API20 实验推荐（按年级）</h3>
+<table>
+<tr><th style="width:120px">请求</th><td><code>GET /api/recommend?grade=大一</code>，Header: Authorization: Bearer &lt;token&gt;</td></tr>
+<tr><th>参数</th><td>grade（必填，只能取 <code>大一</code> / <code>大二</code> / <code>大三</code> / <code>大四</code>）</td></tr>
+<tr><th>响应样例</th><td><pre>{"code": 0, "message": "ok",
+ "data": {"grade": "大一", "source": "AI",
+          "items": [
+            {"name": "示波器 DS1102", "reason": "信号与系统入门，先熟悉波形观测与基本测量", "difficulty": "入门"},
+            {"name": "万用表 / 信号发生器", "reason": "基础电路实验必备，操作门槛低", "difficulty": "入门"}],
+          "tip": "大一只需完成基础仪器类实验，单次预约建议控制在 2 小时以内"}}</pre></td></tr>
+<tr><th>字段说明</th><td>source：<code>AI</code> 为大模型生成，<code>RULE</code> 为本地规则兜底；items 建议 1–5 条；difficulty 取 <code>入门</code> / <code>进阶</code> / <code>综合</code>；提示词里只提供 <code>status=AVAILABLE</code> 的在架设备清单，name 可能是设备名，也可能是基于这些设备生成的实验名</td></tr>
+<tr><th>超时与降级</th><td>后端调用大模型超时 <b>10 秒</b>；超时、异常或返回内容解析失败时自动降级为本地规则（年级 → 设备类别），仍返回 <code>code 0</code> 且 <code>source=RULE</code>，不返回 500，页面不白屏</td></tr>
+<tr><th>缓存</th><td>同一用户 + 同一 grade 的结果在内存缓存 10 分钟，不落库、不新增数据表，ER 图与 schema.sql 不受影响</td></tr>
+<tr><th>错误码</th><td>400 grade 为空或不在四个取值内；401 未登录</td></tr>
+</table>
+
+<div class="note">
+大模型 API Key 与接口地址只写在 <code>backend/src/main/resources/application.properties</code>，接口既不返回 Key 也不返回提示词；App 只与本项目后端通信，不直连大模型服务。
+</div>
+
+</body>
+</html>

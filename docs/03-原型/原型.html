@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验室设备分时预约系统 · App 原型</title>
+<style>
+    body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #eef1f5; margin: 0; padding: 28px; color: #222; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .sub { color: #7a828e; font-size: 13px; margin-bottom: 24px; }
+    h2 { font-size: 17px; margin: 32px 0 14px; color: #1f2d3d; }
+    .grid { display: flex; flex-wrap: wrap; gap: 26px; }
+    .item { width: 300px; }
+    .cap { font-size: 13px; color: #409eff; font-weight: 600; margin-bottom: 8px; }
+    .phone { width: 300px; height: 600px; border: 8px solid #2f3542; border-radius: 30px; background: #f2f3f5; overflow: hidden; box-sizing: border-box; position: relative; }
+    .nav { height: 44px; background: #f8f8f8; border-bottom: 1px solid #e4e7ed; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #303133; }
+    .body { padding: 12px; height: 512px; box-sizing: border-box; overflow: hidden; }
+    .tabbar { position: absolute; bottom: 0; left: 0; right: 0; height: 46px; background: #fff; border-top: 1px solid #e4e7ed; display: flex; }
+    .tab { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #909399; }
+    .tab.on { color: #409eff; font-weight: 600; }
+    .box { background: #fff; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .line { height: 8px; background: #eceff3; border-radius: 4px; margin: 8px 0; }
+    .line.s { width: 55%; }
+    .line.m { width: 78%; }
+    .input { height: 26px; background: #f7f8fa; border-radius: 6px; margin: 8px 0; font-size: 10px; color: #a6adb8; padding: 0 8px; line-height: 26px; }
+    .row { display: flex; justify-content: space-between; font-size: 10px; color: #606266; padding: 5px 0; border-bottom: 1px solid #f2f3f5; }
+    .row span:first-child { color: #909399; }
+    .btn { height: 30px; border-radius: 6px; background: #409eff; color: #fff; font-size: 11px; text-align: center; line-height: 30px; margin-top: 8px; }
+    .btn.ghost { background: #fff; color: #409eff; border: 1px solid #409eff; }
+    .btn.danger { background: #fff; color: #f56c6c; border: 1px solid #f56c6c; }
+    .chips { display: flex; gap: 6px; margin-bottom: 8px; font-size: 9px; }
+    .chip { padding: 3px 8px; background: #f2f3f5; border-radius: 10px; color: #606266; }
+    .chip.on { background: #409eff; color: #fff; }
+    .tag { font-size: 9px; padding: 1px 6px; border-radius: 8px; background: #f0f9eb; color: #67c23a; }
+    .tag.wait { background: #fdf6ec; color: #e6a23c; }
+    .tag.gray { background: #f4f4f5; color: #909399; }
+    .cover { width: 60px; height: 60px; background: #e9ecf0; border-radius: 6px; font-size: 9px; color: #a6adb8; display: flex; align-items: center; justify-content: center; margin-right: 8px; }
+    .card { display: flex; }
+    .banner { height: 110px; background: #e9ecf0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #a6adb8; margin-bottom: 10px; }
+    .pager { display: flex; justify-content: space-between; font-size: 9px; color: #909399; margin-top: 6px; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; background: #e9ecf0; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #a6adb8; }
+    .err { font-size: 10px; color: #f56c6c; margin: 6px 0; }
+    .center { text-align: center; font-size: 10px; color: #b0b3b8; padding-top: 60px; line-height: 18px; }
+    table { border-collapse: collapse; background: #fff; font-size: 13px; }
+    th, td { border: 1px solid #dde2e8; padding: 8px 12px; text-align: left; }
+    th { background: #f4f7fb; }
+    .note { background: #fff; border-left: 4px solid #409eff; padding: 10px 14px; font-size: 13px; color: #555; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+
+<h1>实验室设备分时预约系统 · App 原型</h1>
+<div class="sub">学号 12024242370　姓名 王博正　10 个页面（含 3 个 TabBar 页）· 线框图用于表达页面结构与跳转关系</div>
+
+<h2>一、页面线框</h2>
+<div class="grid">
+
+    <!-- 1 登录 -->
+    <div class="item">
+        <div class="cap">① 登录页 pages/login/login（入口页）</div>
+        <div class="phone">
+            <div class="nav">登录</div>
+            <div class="body">
+                <div style="font-size:15px;font-weight:600;margin:18px 0 4px;">实验室设备分时预约</div>
+                <div style="font-size:9px;color:#909399;margin-bottom:14px;">登录后可查看设备并提交预约</div>
+                <div class="box">
+                    <div style="font-size:9px;color:#606266;">用户名</div>
+                    <div class="input">请输入用户名</div>
+                    <div style="font-size:9px;color:#606266;">密码</div>
+                    <div class="input">请输入密码</div>
+                    <div class="err">（校验失败时显示错误文案）</div>
+                    <div class="btn">登录</div>
+                </div>
+                <div class="center">演示账号 demo / 123456（学生）<br>admin / 123456（管理员）</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 设备列表 -->
+    <div class="item">
+        <div class="cap">② 设备列表 pages/equipment/list（Tab①）</div>
+        <div class="phone">
+            <div class="nav">设备预约</div>
+            <div class="body" style="height:466px;">
+                <div class="box" style="padding:8px;">
+                    <div style="display:flex;gap:6px;">
+                        <div class="input" style="flex:1;margin:0;">搜索设备名称</div>
+                        <div style="width:44px;height:26px;background:#409eff;border-radius:6px;color:#fff;font-size:9px;text-align:center;line-height:26px;">查询</div>
+                    </div>
+                    <div style="font-size:9px;color:#409eff;margin:8px 0 4px;">全部实验室 ▾　　　　　　　[新增设备]</div>
+                    <div class="chips"><div class="chip on">全部</div><div class="chip">可预约</div><div class="chip">维护中</div><div class="chip">已报废</div></div>
+                </div>
+                <div class="box"><div class="card"><div class="cover">图片</div><div style="flex:1;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">示波器 DS1102<span class="tag">可预约</span></div><div class="line m"></div><div class="line s"></div></div></div></div>
+                <div class="box"><div class="card"><div class="cover">图片</div><div style="flex:1;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">逻辑分析仪<span class="tag wait">维护中</span></div><div class="line m"></div><div class="line s"></div></div></div></div>
+                <div class="pager"><span>◀ 上一页</span><span>第 1 / 3 页 · 共 12 条</span><span>下一页 ▶</span></div>
+                <div class="center" style="padding-top:14px;">Loading / Empty / Error 三态在此区域切换</div>
+            </div>
+            <div class="tabbar"><div class="tab on">设备</div><div class="tab">预约</div><div class="tab">我的</div></div>
+        </div>
+    </div>
+
+    <!-- 3 设备详情 -->
+    <div class="item">
+        <div class="cap">③ 设备详情 pages/equipment/detail</div>
+        <div class="phone">
+            <div class="nav">设备详情</div>
+            <div class="body">
+                <div class="banner">设备图片（imagePath + BASE_URL）</div>
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">示波器 DS1102<span class="tag">可预约</span></div>
+                    <div class="row"><span>设备编号</span><span>EQ-A301-01</span></div>
+                    <div class="row"><span>所属实验室</span><span>嵌入式实验室</span></div>
+                    <div class="row"><span>实验室位置</span><span>实验楼 A301</span></div>
+                    <div class="row"><span>可容纳人数</span><span>30 人</span></div>
+                    <div class="row"><span>录入时间</span><span>2026-12-02 09:00</span></div>
+                </div>
+                <div class="box"><div style="font-size:9px;color:#909399;">设备说明</div><div class="line"></div><div class="line s"></div></div>
+                <div class="btn">预约该设备</div>
+                <div style="display:flex;gap:8px;"><div class="btn ghost" style="flex:1;">编辑设备</div><div class="btn danger" style="flex:1;">删除设备</div></div>
+                <div style="font-size:9px;color:#b0b3b8;margin-top:6px;">编辑 / 删除仅管理员可见</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 设备编辑 -->
+    <div class="item">
+        <div class="cap">④ 新增/编辑设备 pages/equipment/edit</div>
+        <div class="phone">
+            <div class="nav">设备维护</div>
+            <div class="body">
+                <div class="box">
+                    <div style="font-size:9px;color:#606266;">设备名称 *</div><div class="input">例如：示波器 DS1102</div>
+                    <div style="font-size:9px;color:#606266;">设备编号 *</div><div class="input">例如：EQ-A301-01</div>
+                    <div style="font-size:9px;color:#606266;">设备状态 *</div><div class="input">可预约 ▾</div>
+                    <div style="font-size:9px;color:#606266;">所属实验室 *</div><div class="input">请选择实验室 ▾</div>
+                    <div style="font-size:9px;color:#606266;">设备说明</div><div class="input" style="height:44px;line-height:20px;">不超过 500 字</div>
+                    <div style="font-size:9px;color:#606266;">设备图片</div>
+                    <div style="display:flex;align-items:center;margin-top:6px;">
+                        <div class="cover" style="width:56px;height:56px;">+ 选图上传</div>
+                        <div style="font-size:9px;color:#b0b3b8;margin-left:8px;">chooseImage → uploadFile<br>只保存相对路径</div>
+                    </div>
+                    <div class="err">（校验失败时显示错误文案）</div>
+                    <div class="btn">保存 / 新增设备</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5 我的预约 -->
+    <div class="item">
+        <div class="cap">⑤ 我的预约 pages/reservation/mine（Tab②）</div>
+        <div class="phone">
+            <div class="nav">我的预约</div>
+            <div class="body" style="height:466px;">
+                <div class="box" style="padding:8px;">
+                    <div class="chips"><div class="chip on">全部</div><div class="chip">待审核</div><div class="chip">已通过</div><div class="chip">已驳回</div><div class="chip">已取消</div></div>
+                </div>
+                <div class="box"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">示波器 DS1102<span class="tag">已通过</span></div><div class="line m"></div><div class="line s"></div><div class="line s"></div></div>
+                <div class="box"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">STM32 开发板<span class="tag wait">待审核</span></div><div class="line m"></div><div class="line s"></div><div class="line s"></div></div>
+                <div class="pager"><span>◀ 上一页</span><span>第 1 / 1 页 · 共 3 条</span><span>下一页 ▶</span></div>
+                <div class="center" style="padding-top:14px;">Loading / Empty / Error 三态在此区域切换</div>
+            </div>
+            <div class="tabbar"><div class="tab">设备</div><div class="tab on">预约</div><div class="tab">我的</div></div>
+        </div>
+    </div>
+
+    <!-- 6 提交预约 -->
+    <div class="item">
+        <div class="cap">⑥ 提交预约 pages/reservation/create</div>
+        <div class="phone">
+            <div class="nav">提交预约</div>
+            <div class="body">
+                <div class="box"><div style="font-size:11px;font-weight:600;">示波器 DS1102</div><div style="font-size:9px;color:#909399;">嵌入式实验室 · 实验楼 A301</div><div style="font-size:9px;color:#909399;">编号：EQ-A301-01</div></div>
+                <div class="box">
+                    <div style="font-size:9px;color:#606266;">预约日期 *</div><div class="input">2026-12-26 ▾</div>
+                    <div style="display:flex;gap:8px;">
+                        <div style="flex:1;"><div style="font-size:9px;color:#606266;">开始时间 *</div><div class="input">09:00 ▾</div></div>
+                        <div style="flex:1;"><div style="font-size:9px;color:#606266;">结束时间 *</div><div class="input">11:00 ▾</div></div>
+                    </div>
+                    <div style="font-size:9px;color:#606266;">用途说明 *</div>
+                    <div class="input" style="height:54px;line-height:18px;">例如：单片机课程设计调试</div>
+                    <div style="text-align:right;font-size:8px;color:#b0b3b8;">0 / 255</div>
+                    <div class="err">（时段冲突 / 时间倒置在此提示）</div>
+                    <div class="btn">提交预约</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7 预约详情 -->
+    <div class="item">
+        <div class="cap">⑦ 预约详情 pages/reservation/detail</div>
+        <div class="phone">
+            <div class="nav">预约详情</div>
+            <div class="body">
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">示波器 DS1102<span class="tag wait">待审核</span></div>
+                    <div class="row"><span>预约编号</span><span>#5</span></div>
+                    <div class="row"><span>实验室</span><span>嵌入式实验室</span></div>
+                    <div class="row"><span>预约人</span><span>张三</span></div>
+                    <div class="row"><span>开始时间</span><span>2026-12-26 09:00</span></div>
+                    <div class="row"><span>结束时间</span><span>2026-12-26 11:00</span></div>
+                    <div class="row"><span>提交时间</span><span>2026-12-23 10:00</span></div>
+                </div>
+                <div class="box"><div style="font-size:9px;color:#909399;">用途说明</div><div class="line"></div><div class="line s"></div></div>
+                <div class="btn danger">取消预约</div>
+                <div style="font-size:9px;color:#b0b3b8;margin-top:8px;">仅待审核 / 已通过状态可取消</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8 我的 -->
+    <div class="item">
+        <div class="cap">⑧ 我的 pages/mine/mine（Tab③）</div>
+        <div class="phone">
+            <div class="nav">我的</div>
+            <div class="body" style="height:466px;">
+                <div class="box" style="display:flex;align-items:center;">
+                    <div class="avatar">上传头像</div>
+                    <div><div style="font-size:12px;font-weight:600;">张三</div><div style="font-size:9px;color:#909399;">账号：demo</div><div class="tag" style="display:inline-block;margin-top:4px;">学生</div></div>
+                </div>
+                <div class="box">
+                    <div class="row"><span>用户编号</span><span>1</span></div>
+                    <div class="row"><span>联系电话</span><span>13800000001</span></div>
+                    <div class="row"><span>注册时间</span><span>2026-12-01 09:00</span></div>
+                </div>
+                <div style="font-size:9px;color:#b0b3b8;line-height:16px;">演示账号 demo / 123456；管理员 admin / 123456<br>后端地址在 common/config.js 里修改</div>
+                <div class="btn danger" style="margin-top:12px;">退出登录</div>
+            </div>
+            <div class="tabbar"><div class="tab">设备</div><div class="tab">预约</div><div class="tab on">我的</div></div>
+        </div>
+    </div>
+
+    <!-- 9 实验推荐 -->
+    <div class="item">
+        <div class="cap">⑨ 实验推荐 pages/recommend/recommend</div>
+        <div class="phone">
+            <div class="nav">实验推荐</div>
+            <div class="body">
+                <div class="box" style="padding:8px;">
+                    <div class="chips"><div class="chip on">大一</div><div class="chip">大二</div><div class="chip">大三</div><div class="chip">大四</div></div>
+                    <div style="font-size:9px;color:#909399;">切换年级后自动刷新推荐（API20）</div>
+                </div>
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">示波器 DS1102<span class="tag">入门</span></div>
+                    <div style="font-size:9px;color:#606266;margin-top:4px;">推荐理由：信号与系统入门，先熟悉波形观测与基本测量</div>
+                    <div class="line s"></div>
+                </div>
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">万用表 / 信号发生器<span class="tag wait">入门</span></div>
+                    <div style="font-size:9px;color:#606266;margin-top:4px;">推荐理由：基础电路实验必备，操作门槛低</div>
+                    <div class="line s"></div>
+                </div>
+                <div style="font-size:9px;color:#b0b3b8;margin-top:6px;">数据来源：大模型（AI）／超时降级为本地规则（RULE）</div>
+                <div class="center" style="padding-top:12px;">Loading 时显示骨架卡片<br>降级只改来源小字，页面不报错、不白屏</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10 预约审核 -->
+    <div class="item">
+        <div class="cap">⑩ 预约审核 pages/reservation/audit（管理员专属）</div>
+        <div class="phone">
+            <div class="nav">预约审核</div>
+            <div class="body">
+                <div class="box" style="padding:8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:9px;color:#909399;"><span>当前筛选 3 条</span><span>本页 4 条</span><span>第 1 页</span></div>
+                    <div class="chips" style="margin:6px 0 0;"><div class="chip on">待审核</div><div class="chip">全部</div><div class="chip">已通过</div><div class="chip">已驳回</div></div>
+                </div>
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">STM32 开发板套件<span class="tag wait">待审核</span></div>
+                    <div style="font-size:9px;color:#909399;margin-top:4px;">申请人：张三　|　嵌入式实验室</div>
+                    <div class="row"><span>时段</span><span>12-27 14:00 → 16:00</span></div>
+                    <div class="row"><span>用途</span><span>单片机课程设计联调</span></div>
+                    <div style="display:flex;gap:8px;">
+                        <div class="btn" style="flex:1;margin-top:6px;">通过</div>
+                        <div class="btn danger" style="flex:1;margin-top:6px;">驳回</div>
+                    </div>
+                </div>
+                <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;">示波器 DS1102<span class="tag">已通过</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:9px;color:#909399;margin-top:6px;"><span>该预约已处理，无需再次审核</span><span style="color:#409eff;">查看详情 ›</span></div>
+                </div>
+                <div class="pager"><span>◀ 上一页</span><span>第 1 / 1 页 · 共 3 条</span><span>下一页 ▶</span></div>
+                <div class="center" style="padding-top:10px;">非管理员进入会被提示并返回上一页<br>通过前后端会再校验一次时段冲突</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<h2>二、页面跳转关系</h2>
+<table>
+    <thead><tr><th style="width:230px">起点</th><th style="width:230px">终点</th><th>触发动作 / API</th></tr></thead>
+    <tbody>
+    <tr><td>① 登录页</td><td>② 设备列表</td><td>登录成功 <code>uni.switchTab</code>（API01）</td></tr>
+    <tr><td>② 设备列表</td><td>③ 设备详情</td><td>点击设备卡片 <code>uni.navigateTo</code>（API07 → API08）</td></tr>
+    <tr><td>② 设备列表</td><td>④ 设备编辑</td><td>管理员点「新增设备」（API09）</td></tr>
+    <tr><td>② 设备列表</td><td>⑨ 实验推荐</td><td>点顶部「实验推荐」入口 <code>uni.navigateTo</code>（API20）</td></tr>
+    <tr><td>⑨ 实验推荐</td><td>② 设备列表</td><td>返回用 <code>navigateBack</code>；年级切换只在本页重发 API20</td></tr>
+    <tr><td>③ 设备详情</td><td>⑥ 提交预约</td><td>点「预约该设备」（API08 → API13）</td></tr>
+    <tr><td>③ 设备详情</td><td>④ 设备编辑</td><td>管理员点「编辑设备」（API10），返回后 onShow 刷新</td></tr>
+    <tr><td>③ 设备详情</td><td>② 设备列表</td><td>管理员删除成功后 <code>navigateBack</code>（API11）</td></tr>
+    <tr><td>⑥ 提交预约</td><td>③ 设备详情</td><td>提交成功返回上一页（API13）</td></tr>
+    <tr><td>⑤ 我的预约</td><td>⑦ 预约详情</td><td>点击预约卡片（API14 → API16）</td></tr>
+    <tr><td>⑦ 预约详情</td><td>⑤ 我的预约</td><td>取消预约成功后停留本页刷新状态（API17）</td></tr>
+    <tr><td>②⑤⑧ 三个 TabBar 页</td><td>互相切换</td><td><code>uni.switchTab</code>，每次切换 onShow 重新请求</td></tr>
+    <tr><td>⑧ 我的</td><td>⑩ 预约审核</td><td>管理员专属卡片「预约审核」<code>uni.navigateTo</code>（API15）</td></tr>
+    <tr><td>⑩ 预约审核</td><td>⑦ 预约详情</td><td>已处理记录点「查看详情」（API16）；通过 / 驳回走 API18 后本页重新加载</td></tr>
+    <tr><td>⑧ 我的</td><td>① 登录页</td><td>退出登录后 <code>uni.reLaunch</code>（API02）</td></tr>
+    </tbody>
+</table>
+
+<div class="note">
+说明：登录成功后用的是 <code>switchTab</code>，登录页会被移出页面栈，因此退出登录与 token 失效统一用 <code>reLaunch</code> 回登录页，而不是 <code>navigateBack</code>。<br>
+三态占位（Loading / Empty / Error）由 <code>components/state-view</code> 承担，只在列表页与「我的预约」出现；Error 态带「重试」按钮。<br>
+⑨ 实验推荐页为普通页，不占 TabBar；大模型不可用时只把数据来源小字从「大模型」换成「本地规则」，卡片内容由后端规则兜底返回，所以只要本项目后端可达就不会出现 Error 态，只有连不上后端时才显示 Error 与重试。<br>
+⑩ 预约审核页同样不占 TabBar，入口只对管理员显示；非管理员直接进该页会被 toast 提示并 <code>navigateBack</code>，进入前还会校验本地 token。
+</div>
+
+</body>
+</html>
