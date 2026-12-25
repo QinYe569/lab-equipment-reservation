@@ -106,7 +106,7 @@ llm.model=glm-4-flash
 
 ## 八、项目地址
 
-Git 仓库：<https://gitee.com/填入你的仓库地址>
+Git 仓库：<https://github.com/QinYe569/lab-equipment-reservation>（仓库根目录同时包含 `backend`、`app`、`docs` 三部分）
 
 ## 九、常见问题
 

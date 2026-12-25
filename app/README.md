@@ -83,3 +83,7 @@ app/
 | pages/reservation/detail | 预约详情（可取消） |
 | pages/reservation/audit | 预约审核（管理员专属） |
 | pages/recommend/recommend | 实验推荐（按年级） |
+
+## 七、项目地址
+
+Git 仓库：<https://github.com/QinYe569/lab-equipment-reservation>（仓库根目录含 `backend`、`app`、`docs`）
